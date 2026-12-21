@@ -1,734 +1,354 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'">
-<meta name="referrer" content="no-referrer">
-<title>The Lanning family tree</title><meta name="robots" content="noindex,nofollow"><meta name="claude:search" content="A read-only, zoomable family tree chart showing relatives as connected cards across several generations. Viewers can search for a name, zoom and pan, and select a person to highlight their connections. Also called a pedigree or genealogy chart.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The Lanning family tree</title>
 <style>
-:root{--paper:#faf8f1;--ink:#153e37;--body:#254641;--muted:#516861;--rule:#cbd5ca;--teal:#246653;--pale:#e7f1ea;--gold:#955027;--butter:#f8eddd;--plum:#784960;--lilac:#f5ecef;--white:#fffefa;--serif:Georgia,'Bitstream Charter','Times New Roman',serif}
-*{box-sizing:border-box}body{margin:0;font:15px/1.52 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--body);background:var(--paper)}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink);line-height:1.1;text-wrap:balance}h1{font-size:clamp(39px,5vw,62px);letter-spacing:-1.8px}h2{font-size:clamp(28px,3.5vw,39px);letter-spacing:-.65px}h3{font-size:24px}
-a{color:var(--teal);text-underline-offset:3px}a:hover{color:var(--gold)}button,a,input,select,textarea{font:inherit}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #9fb4a6;border-radius:7px;padding:10px 15px;background:var(--white);color:var(--ink);font-weight:600;font-size:14px;line-height:1.4;cursor:pointer;transition:background .12s,border-color .12s}
-button:hover{background:var(--pale);border-color:var(--teal)}button:active{transform:translateY(1px)}
-button.primary{color:#fff;background:var(--ink);border-color:var(--ink)}button.primary:hover{background:var(--teal)}button.link{padding:7px 2px;border:0;background:none;text-decoration:underline;text-decoration-color:#94b0a3;text-underline-offset:4px}button.link:hover{color:var(--gold)}
-:focus-visible{outline:3px solid #c56425;outline-offset:3px}button.warn{color:#932e24;border-color:#d8a59e}button.warn:hover{background:#fff0ed}
-[hidden]{display:none!important}button[disabled]{opacity:.5;cursor:default}svg{display:block;flex:none}button svg{width:17px;height:17px}
-.wrap{width:min(1130px,92%);margin:0 auto}header{padding-top:20px}
-.bar,.row,.actions,.between,.modes,.editrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between,.bar{justify-content:space-between}.bar{padding-bottom:17px;border-bottom:1px solid var(--rule)}
-.cap,.brand,.over{font-size:11.5px;letter-spacing:1.6px;color:var(--teal);font-weight:700;text-transform:uppercase}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);letter-spacing:2.6px}.brand svg{width:32px;height:35px}
-.fine,.sub,.note,small{font-size:13.5px;color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:28px 0 25px}.hero h1{margin-bottom:10px}.hero p{max-width:720px}.orn{width:clamp(120px,21vw,235px);height:100px}
-nav{display:flex;gap:30px;border-bottom:1px solid var(--rule)}nav button{border:0;background:transparent;border-bottom:3px solid transparent;border-radius:0;padding:12px 1px 13px;color:var(--muted);font-size:15px}nav button[aria-current=true]{border-color:var(--teal);color:var(--ink)}nav button:hover{border-color:#90ada1;background:transparent}
-main{padding:22px 0 12px}.sub{font-size:15px;line-height:1.55}.note{line-height:1.48}.modes{gap:0;background:#e6ebe2;padding:4px;border-radius:9px}.modes button{background:none;border:1px solid transparent;font-size:13px;padding:7px 15px;border-radius:6px;color:var(--muted)}.modes button[aria-pressed=true]{background:var(--white);border-color:#c3d2c9;color:var(--ink)}
-.modes button:hover{text-decoration:underline}.charthead{margin-bottom:20px}.charthead h2{font-size:29px}.charthead .row{gap:15px}.panel{border:1px solid var(--rule);border-radius:14px;padding:24px;background:var(--white)}
-.tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px;row-gap:51px;padding:24px 18px 21px;position:relative}
-.tree path{vector-effect:non-scaling-stroke}.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.node{z-index:1;align-self:center;position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;border-radius:10px;background:var(--white);border:1px solid var(--tone);min-height:108px;text-align:left;--tone:var(--teal);--tint:var(--pale)}
-.node.a{--tone:var(--teal);--tint:var(--pale)}.node.b{--tone:var(--plum);--tint:var(--lilac)}.node.root{--tone:var(--gold);--tint:var(--butter)}
-.node.lead{border-style:dashed;border-width:2px}.node.empty{border-color:color-mix(in srgb,var(--tone) 63%,#fff);background:color-mix(in srgb,var(--tint) 62%,var(--white))}
-.node>button{padding:13px 15px;min-height:105px;border:0;background:transparent;display:flex;flex:1;gap:5px;align-items:flex-start;justify-content:center;flex-direction:column;text-align:left;font-weight:400;min-width:0}
-.node>button:hover{background:var(--tint)}.node>button:focus-visible{border-radius:10px}.node>button>*{max-width:100%;overflow-wrap:anywhere}
-.ncap{width:100%;display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:10.5px;line-height:1.35;text-transform:uppercase;letter-spacing:1.1px;font-weight:700;color:var(--tone)}
-.ncap b{font-size:11px;letter-spacing:.5px;font-weight:600;font-variant-numeric:tabular-nums}
-.nname{font:22px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}.empty .nname{font-size:20px}.node .faint{font:italic 16px/1.25 var(--serif);color:var(--tone)}.details{font-size:13px;color:var(--muted);font-weight:400}
-.node .meta{font-weight:600;font-size:12px;color:var(--tone)}.node .view{min-height:35px;padding:8px 14px;border-top:1px solid var(--rule);border-radius:0 0 10px 10px;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--tone)}
-.tree .root{grid-column:2 / 4;grid-row:3;width:60%;justify-self:center;min-width:240px}.pa,.pb{grid-row:2;width:60%;justify-self:center;min-width:240px}.pa{grid-column:1 / 3}.pb{grid-column:3 / 5}.g0,.g1,.g2,.g3{grid-row:1}.g0{grid-column:1}.g1{grid-column:2}.g2{grid-column:3}.g3{grid-column:4}
-.legend{padding:3px 0;gap:20px;font-size:13px;color:var(--muted)}.legend .row{gap:7px}.key{width:10px;height:10px;display:inline-block;border:1px solid currentColor;border-radius:50%}.key.gold{color:var(--gold);background:var(--butter)}.key.cited{background:var(--teal);color:var(--teal)}.key.lead{color:var(--plum);border:1.6px dashed currentColor}
-.infobar{padding:15px 0;border-top:1px solid var(--rule);margin-top:13px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
-.hint{background:var(--pale);color:var(--body);padding:18px 20px;border-radius:9px;display:flex;align-items:flex-start;gap:12px}.hint svg{width:22px;height:24px}.hint strong{font-weight:650;color:var(--ink)}.hint .note{color:#34584e}.hint p+p{margin-top:5px}
-#links{margin-top:24px}.list{padding:0;margin:0;list-style:none;line-height:1.4}.list ul{margin-left:17px;padding-left:21px;list-style:none;border-left:1px solid #b5c9bc}.list li{padding:5px 0 0 0;position:relative;min-width:0}.list ul>li::before{content:'';position:absolute;width:20px;height:1px;background:#b5c9bc;left:-21px;top:34px}.list button{display:flex;flex-wrap:wrap;gap:3px 11px;width:100%;padding:12px;border:0;border-left:3px solid var(--teal);background:#f5f8f4;text-align:left;justify-content:flex-start;border-radius:3px;overflow-wrap:anywhere;font-weight:400}
-.list button:hover,.list button:focus-visible{background:var(--pale)}.list button.possible{border-left:3px dashed var(--plum);background:#faf5f6}.list .nname{font-size:20px}.list .evidence{font-weight:600;margin-left:auto;color:var(--teal);font-size:12.5px}.list .ref{font-size:12px;color:var(--muted);font-weight:bold}.list.sublist{margin:14px 0 20px}
-.sectionhead{padding:5px 0 21px}.sectionhead p{max-width:740px;margin-top:9px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.stack>*+*{margin-top:13px}.stack h3+p{margin-top:10px}
-.gap{margin:24px 0}.topline{border-top:1px solid var(--rule);padding-top:25px;margin-top:28px}.entry{margin:13px 0 0;padding-top:13px;border-top:1px solid var(--rule);overflow-wrap:anywhere;break-inside:avoid}
-.entry h3{font-size:22px;overflow-wrap:anywhere}.entry p{margin-top:5px}.entry .cap{font-size:11px}.entry .src{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-.strip{display:flex;gap:25px;flex-wrap:wrap;align-items:center}.narrow{max-width:790px}.noinfo{font:italic 23px/1.25 var(--serif);color:var(--muted)}
-figure{margin:0}.chartbar{height:13px;background:#e9eae2;border-radius:3px;overflow:hidden}.chartbar>div{height:100%;border-radius:3px}.region{margin-top:16px;overflow-wrap:anywhere;break-inside:avoid}.region .between{margin-bottom:6px}.region b{font-variant-numeric:tabular-nums}.region .fine{margin-top:4px;font-size:13px}.helix{height:79px;width:100%;max-width:260px;margin:16px 0 8px}
-.tag{font-size:11.5px;font-weight:650;color:var(--teal);background:var(--pale);display:inline-block;padding:4px 8px;border-radius:5px}.tag.lead{color:var(--plum);background:var(--lilac)}
-table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}th,td{padding:15px 10px;vertical-align:top;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}th{letter-spacing:1.2px;font-size:11px;text-transform:uppercase;color:var(--muted)}td:first-child{padding-left:0;font-family:var(--serif);font-size:20px;color:var(--ink)}th:first-child{padding-left:0}td:last-child{padding-right:0}td a{font-weight:600}
-.explain{padding:25px;display:grid;grid-template-columns:1fr 2fr;gap:25px;align-items:start;background:var(--pale);border-radius:12px}.explain a{color:var(--ink)}
-details{margin:20px 0}summary{font-weight:600;color:var(--teal);cursor:pointer}details p,details ul{margin-top:10px}
-footer{padding:18px 0 32px;border-top:1px solid var(--rule);margin-top:16px;display:flex;gap:18px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}footer .fine{max-width:730px}footer .sig{font:italic 18px var(--serif);color:var(--teal)}
-dialog{color:var(--body);width:min(630px,94vw);max-height:92dvh;border:0;border-radius:14px;padding:0;background:var(--white);box-shadow:0 17px 70px #112d2440}dialog::backdrop{background:#09272080}dialog form{padding:22px 25px 25px}.dhead{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:11px}.dhead h2{font-size:32px;overflow-wrap:anywhere}label{display:flex;flex-direction:column;gap:5px;color:var(--body);font-weight:600;font-size:13px;min-width:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px;margin:17px 0}.wide{grid-column:1/-1}select,input,textarea{min-width:0;width:100%;font-weight:400;font-size:16px;padding:9px 10px;background:#fff;color:var(--ink);border:1px solid #a8bfb3;border-radius:6px}input::placeholder,textarea::placeholder{font-size:14px;color:#667a73}textarea{min-height:68px;resize:vertical}form .warning{font-size:14px;color:#902e1c}form .foot{border-top:1px solid var(--rule);padding-top:14px;margin-top:18px}
-.square{padding:7px;min-width:38px;font-size:19px;line-height:1.2}.dnaRow{display:grid;gap:8px;grid-template-columns:1.7fr .8fr 1fr 38px;align-items:end;margin-top:10px}.dnaRow .square{min-height:44px}
-#feedback{max-width:600px;line-height:1.4;font-size:13px;color:var(--gold)}.printOnly{display:none}.printTitle{font:24px var(--serif);color:var(--ink)}noscript{display:block;max-width:660px;margin:50px auto;text-align:center}
-@media screen and (max-width:875px){
- .tree{gap:45px 12px;padding:20px 0}.nname,.empty .nname{font-size:19px}.node>button{padding:12px 11px}.ncap{font-size:10px;letter-spacing:.5px}.node .view{font-size:12px;padding:8px}.duo{gap:12px}.panel{padding:19px}.pa,.pb{width:75%}
+*{box-sizing:border-box}
+:root{--green:#214b29;--line:#cdd7c8;--paper:#fcfaf4;color:#192e1c;background:var(--paper);font:16px system-ui}
+body,h1,h2{margin:0}
+header,nav,footer,.tools,.row,.legend{display:flex;align-items:center;gap:16px;justify-content:space-between}
+header,nav,footer{padding:14px 4vw;border-bottom:1px solid var(--line);background:white}
+h1,.person strong{font: bold clamp(22px,2.6vw,40px) Georgia,serif;display:flex;align-items:center;gap:12px}
+h1 svg{width:46px;fill:var(--green)}
+button,input{font:inherit;color:var(--green);border:1px solid var(--green);border-radius:10px;background:white;padding:10px 16px;min-height:46px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:#edf3e8}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #c07c19;outline-offset:2px}
+details{position:relative}
+summary{cursor:pointer}
+.search{position:relative;width:min(36vw,420px)}
+input{width:100%;padding-left:44px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23214b29' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15L22 22'/%3E%3C/svg%3E") no-repeat 13px center/21px}
+#results{position:absolute;z-index:5;width:100%;max-height:50dvh;overflow:auto;background:white;box-shadow:0 6px 24px #20342126;border-radius:10px}
+#results button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line)}
+nav{background:var(--paper);display:grid;grid-template-columns:1fr auto 1fr}
+#back{justify-self:start;border:0;background:none;padding-left:0}
+#count{justify-self:end}
+.switch{display:flex}
+.switch button{min-width:145px;border-radius:10px 0 0 10px}
+.switch button+button{border-radius:0 10px 10px 0}
+[aria-pressed=true],.selected,.selected:hover{background:var(--green);color:white}
+main{min-height:calc(100dvh - 235px)}
+#family{padding:36px 4vw;max-width:1150px;margin:auto;text-align:center;position:relative}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.row{justify-content:center;gap:68px;position:relative}
+.row+.row{margin-top:58px}
+.person{width: min(31%,320px);min-height:112px;padding:16px 10px;overflow-wrap:anywhere;box-shadow:0 3px 7px #233e1910}
+.person strong{display:block;font-size:clamp(21px,2vw,32px)}
+small{display:block;font:normal 15px/1.4 system-ui;margin-top:4px}
+.cited{--ink:#285b32;--style:solid}
+.memory{--ink:#305c9c;--style:dotted}
+.lead{--ink:#995406;--style:dashed}
+.person:not(.selected){border:2px var(--style) var(--ink)}
+.tag{color:var(--ink);font-size:13px;font-weight:600}
+.selected .tag{color:white}
+#more{margin:32px auto 0;border-radius:30px}
+h2{text-align:left;font:600 14px system-ui;letter-spacing:2px;text-transform:uppercase;background:#e9eddf;padding:12px 18px}
+.group{margin:24px auto 0;max-width:840px}
+.group .person{display:flex;align-items:center;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);min-height:70px;gap:14px;padding:14px 18px}
+.group strong{font-size:21px;flex:1}
+.group button:after{content:'›';font-size:26px}
+footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
+.legend{font-size:14px;flex-wrap:wrap;justify-content:center}
+.legend span:before{content:'';display:inline-block;width:32px;border-top:4px var(--style) var(--ink);margin-right:8px;vertical-align:middle}
+.tools{justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
+#map{height:calc(100dvh - 228px);min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
+#canvas{display:flex;align-items:center;min-width:100%;min-height:100%;width:max-content;padding:36px}
+.branch,.node{display:flex;align-items:center;position:relative}
+.branch{padding:7px 0}
+.node{width:286px;gap:6px}
+.node .person{width:228px;min-height:94px}
+.node strong{font-size:20px}
+.children{margin-left:44px;position:relative}
+.children>.branch:before{content:'';position:absolute;left:-22px;width:22px;height:100%;border-left:2px solid #82977e}
+.children>.branch:first-child:before{height:50%;bottom:0}
+.children>.branch:last-child:before{height:50%;top:0}
+.children>.branch:only-child:before{display:none}
+.children>.branch:after,.children:before{content:'';position:absolute;left:-22px;width:22px;border-top:3px var(--style) var(--ink);top:50%}
+.children:before{left:-44px;border-top:2px solid #82977e}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ header{flex-direction:column;gap:12px;padding:12px}
+ h1{font-size:clamp(20px,6vw,28px)}h1 svg{width:34px}
+ .search{width:100%}
+ nav{display:flex;justify-content:center;padding:8px;gap:6px}
+ .switch button{min-width:0;padding:10px 12px}
+ #count{display:none}
+ #back{font-size:14px;padding:4px}
+ #family{padding:0 0 20px}
+ .row .person{width:100%;border-radius:0;min-height:72px}
+ .group{margin:0}
+ .group .person{padding:12px;gap:6px}
+ .group small{max-width:39%;font-size:13px}
+ .group strong{font-size:19px}
+ #map{height:calc(100dvh - 256px)}
+ .tools button{padding:8px 10px}
+ .legend{gap:10px;font-size:12px}
+ .legend span:before{width:16px}
 }
-@media screen and (max-width:700px){
- .hero{padding:24px 0 18px}.bar{gap:11px;padding-bottom:12px}.orn{display:none}.brand{font-size:10.5px;letter-spacing:1.4px;gap:6px}.brand svg{width:24px;height:29px}header{padding-top:13px}.actions{gap:7px}button{font-size:14px;padding:10px 12px;min-height:43px}.actions button{font-size:13px;padding:9px 10px}
- nav{gap:0;justify-content:space-between}nav button{font-size:14px;padding:11px 0 10px}h1{font-size:40px;letter-spacing:-1px}.hero .sub{font-size:14px}
- .duo,.explain{grid-template-columns:minmax(0,1fr)}.explain{gap:11px;padding:19px}.panel{padding:17px}
- .tree{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px;row-gap:29px;padding-top:8px}
- .tree .root{grid-column:1 / 3;grid-row:1;width:70%;min-width:0}.pa,.pb{grid-row:2;min-width:0;width:100%}.pa{grid-column:1}.pb{grid-column:2}
- .g0,.g2{grid-row:3}.g1,.g3{grid-row:4}.g0,.g1{grid-column:1;margin-left:12px}.g2,.g3{grid-column:2;margin-left:12px}.ncap{flex-wrap:wrap;gap:4px;letter-spacing:.15px}
- .node .view{min-height:44px;line-height:1.25;padding:6px 8px}.node>button{min-height:98px}.nname,.empty .nname{font-size:18px}.charthead{gap:14px;margin-bottom:14px}.charthead .row{gap:9px;flex-wrap:wrap}.charthead h2{font-size:25px}.modes button{padding:8px 11px;min-height:36px}.legend{gap:12px}.list ul{margin-left:3px;padding-left:10px}.list ul>li::before{left:-10px;width:10px}.list .evidence{margin-left:0}.list button{align-items:flex-start;flex-direction:column;gap:6px}
- .hint{padding:15px;gap:9px}.hint svg{display:none}.fields{gap:13px}.dhead h2{font-size:27px}
- table,tbody,td,tr{display:block;width:100%}colgroup,thead{display:none}td{padding:4px 0;border:0}tr{border-bottom:1px solid var(--rule);padding:12px 0}td:first-child{font-size:22px}
- dialog form{padding:17px}.dnaRow{grid-template-columns:1fr 1fr 40px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}.dnaRow label:first-child{grid-column:1/-1}.editrow{gap:7px}
-}
-@media screen and (max-width:440px){.brand{font-size:10px;letter-spacing:1px}.actions button{padding:7px 9px}.actions svg{display:none}.bar{gap:8px}.brand svg{width:21px}.fields{grid-template-columns:minmax(0,1fr)}.modes button{font-size:12.5px;padding:7px 9px}.modes{padding:3px}.charthead>button{padding:8px;font-size:13px}.tree{column-gap:10px}.node>button{padding:10px 8px}.ncap{font-size:9.5px}.list ul{margin-left:0;padding-left:7px}.dhead h2{font-size:25px}.editrow{flex-wrap:wrap}.fine{font-size:13px}nav button{font-size:13.5px}.over{font-size:10px}.legend{gap:9px;flex-wrap:wrap}footer{gap:9px}}
-@page{size:landscape;margin:12mm}
-@media print{
- body{background:white;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrap{width:100%}
- .screenOnly,.bar .actions,nav,.hint,footer,dialog,.hero p,.hero svg,.modes,.node .view,.infobar button,details,button:not(.person):not(.item),#feedback{display:none!important}
- .printOnly{display:block}.bar{padding-bottom:6px}.hero{padding:12px 0}header{padding-top:0}h1{font-size:32px}.charthead{margin-bottom:3px}main{padding:0}
- .tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:39px 12px;padding:15px 0;break-inside:avoid}.node{min-height:94px}.node>button{min-height:90px;padding:8px 12px}.nname{font-size:18px}.node.empty .faint{color:transparent}.node.empty .faint::after{content:"________________";color:var(--muted);display:block}.panel,.entry,.explain,.list button,tr{break-inside:avoid}.panel{padding:15px}#sources .panel{break-inside:auto}.list{font-size:10pt}.list button{padding:7px 10px}
- .duo{grid-template-columns:1fr 1fr}.gap{margin:15px 0}a{text-decoration:none;color:var(--ink)}
-}
-
-/* Paper connectors are tied to the printed grid, independent of screen size. */
-@media print{
- .wires,.infobar,.hint,.hero svg,.screenOnly,.printHide{display:none!important}
- header{padding-top:0}.bar{padding-bottom:3px}.brand svg{height:25px}.hero{padding:10px 0 5px}
- main{padding-bottom:0}
- .tree{row-gap:32px;column-gap:12px;padding:11px 0 5px}.tree .node{align-self:stretch;min-height:88px}
- .tree .node>button{min-height:84px;padding:8px 12px}.tree .root,.tree .pa,.tree .pb{width:calc((100% + 12px)*.70);min-width:0}
- .tree .pa:before,.tree .pb:before,.tree .root:before,.tree .pa:after,.tree .pb:after,.tree .root:after{position:absolute;content:"";left:50%;height:16px;transform:translateX(-50%);pointer-events:none}
- .tree .pa:after,.tree .pb:after,.tree .root:after{top:-33px;border:1.6px solid var(--tone);border-top:none;width:calc(71.428571% + 1.5px);box-sizing:border-box}
- .tree .root:after{width:calc(142.857143% + 3px)}
- .tree .pa:before,.tree .pb:before,.tree .root:before{top:-17px;border-left:1.6px solid var(--tone)}
- .node.lead{border-width:1px}.node .nname{font-size:17px}.node .meta{font-size:11px}
- #links{margin-top:14px}.list.sublist{margin:4px 0}#links h3{font-size:20px;break-after:avoid}
- .list .nname{font-size:17px}
- #genetics .topline{break-before:page;padding-top:4px;margin-top:0;border:none}
- #genetics .sectionhead{padding-bottom:10px}#genetics .explain{padding:15px}
- #genetics .sectionhead h2{font-size:28px}#genetics tr td{padding:10px 8px;font-size:13px}
- #genetics tr td:first-child{font-size:17px;padding-left:0}
- #sources .topline{break-inside:avoid}
-}
-h3,.hint,.sub,.tag,.between,.region,.note,#depth,#intro,.panel,.src,.list .item,.list .details,.list .nname{overflow-wrap:anywhere;min-width:0}
-#heading>p{overflow-wrap:anywhere;max-width:100%}
-#ledger .row{min-width:0}
-.entry .src b{font-weight:600}
-.list li,.list ul{min-width:0}.list .item{overflow-wrap:anywhere} @media(max-width:700px){.list ul{padding-left:10px!important;margin-left:1px!important}#jump button{font-size:12px;padding:8px}.row#jump{gap:5px}.item{max-width:100%}} #viewport{overflow:auto;max-height:max(78vh,51.5vw);border:1px solid #b9cabc;border-radius:12px;background:#faf8f1;cursor:grab;overscroll-behavior:contain}
-#viewport:active{cursor:grabbing}
-#whole{display:block;max-width:none;touch-action:pan-x pan-y pinch-zoom;user-select:none}
-#whole g:hover rect,#whole g:focus rect{stroke:#bd7528;stroke-width:5}
-#readout{display:flex;flex-wrap:wrap;align-items:center;gap:14px;min-height:36px;margin-bottom:7px}
-#pct{min-width:45px;text-align:center}
-main.wrap:has(#mapPanel:not([hidden])){width:96%;max-width:1980px}
-#pedigree:has(#mapPanel:not([hidden])) :is(.infobar,.hint){display:none}
-@media(max-width:700px){.charthead{flex-wrap:wrap}.modes button{padding:8px!important;font-size:12px!important}#findPerson{width:100%!important}}
-@media print{body:has(#mapPanel:not([hidden])):has(#pedigree:not([hidden])) :is(header,footer,.charthead){display:none!important}#viewport{overflow:visible;max-height:none;border:0}#whole{width:100%!important;height:auto!important}}
-nav[aria-label="Family history sections"],.actions,#extraBtn,#branchBtn,#backBtn,#jump,#feedback,
-#notesBtn,#prompt,#prompt+p,.panel:has(#prompt),dialog{display:none!important}</style>
-</head>
-<body>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
- <defs>
-  <g id="leaf"><path fill="currentColor" d="M0 0Q11-17 43 0Q19 15 0 0Z"/><path d="M0 0Q13-1 36 0" fill="none" stroke="#fff9ee" stroke-width=".9"/></g>
-  <symbol id="sprig" viewBox="0 0 66 70">
-   <path d="M4 65Q24 53 48 20" fill="none" stroke="#286856" stroke-width="1.65"/>
-   <g color="#276652"><use href="#leaf" transform="translate(11 60) rotate(-88) scale(.6)"/><use href="#leaf" transform="translate(26 46) rotate(-93) scale(.63)"/><use href="#leaf" transform="translate(39 31) rotate(-80) scale(.58)"/></g>
-   <g color="#658c74"><use href="#leaf" transform="translate(16 56) rotate(-5) scale(.65)"/><use href="#leaf" transform="translate(31 40) rotate(-11) scale(.67)"/><use href="#leaf" transform="translate(44 26) rotate(-51) scale(.66)"/></g>
-   <g fill="#ab683b"><circle cx="18" cy="32" r="3"/><circle cx="48" cy="29" r="3"/></g>
-  </symbol>
-  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16L18 10M4 16V21H20V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-  <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="17.5" cy="11" r="1" fill="currentColor"/></symbol>
- </defs>
-</svg>
-<noscript>Open this file in a browser with JavaScript enabled to edit the tree. The printable interview booklet works without JavaScript.</noscript>
-<header class="wrap">
- <div class="bar">
-  <div class="brand"><svg aria-hidden="true"><use href="#sprig"/></svg>Family history</div>
-  <div class="actions"><button id="printBtn"><svg aria-hidden="true"><use href="#print"/></svg>Print view</button><button id="saveBtn" class="primary"><svg aria-hidden="true"><use href="#download"/></svg>Save a copy</button></div>
- </div>
- <div class="hero">
-  <div><h1>The Lanning family tree</h1><p class="sub" id="intro">Start with yourself or any relative you remember. A name and a town are enough.</p><div id="feedback" role="status" aria-live="polite"></div></div>
-  <svg viewBox="0 0 235 100" class="orn" aria-hidden="true">
-   <g fill="none" stroke="#49725d" stroke-width="1.65" stroke-linecap="round"><path d="M9 85Q81 91 169 35Q183 26 199 23M45 84Q73 73 92 35M110 65Q150 68 174 61M131 56Q155 27 155 16"/></g>
-   <g color="#356958">
-    <use href="#leaf" transform="translate(22 85) rotate(-128) scale(.7)"/><use href="#leaf" transform="translate(39 85) rotate(-119) scale(.97)"/><use href="#leaf" transform="translate(61 73) rotate(-102) scale(.97)"/><use href="#leaf" transform="translate(80 55) rotate(-94) scale(.78)"/>
-    <use href="#leaf" transform="translate(73 79) rotate(-28) scale(.82)"/><use href="#leaf" transform="translate(101 69) rotate(-60) scale(1.08)"/><use href="#leaf" transform="translate(139 45) rotate(-106) scale(.84)"/><use href="#leaf" transform="translate(173 32) rotate(6) scale(1.07)"/><use href="#leaf" transform="translate(156 62) rotate(27) scale(.91)"/>
-   </g>
-   <g color="#7c9875">
-    <use href="#leaf" transform="translate(42 85) rotate(12) scale(.97)"/><use href="#leaf" transform="translate(81 54) rotate(-27) scale(.82)"/><use href="#leaf" transform="translate(90 37) rotate(-55) scale(.82)"/>
-    <use href="#leaf" transform="translate(82 77) rotate(20) scale(1.08)"/><use href="#leaf" transform="translate(119 65) rotate(36) scale(1.12)"/><use href="#leaf" transform="translate(137 54) rotate(-8) scale(1.09)"/><use href="#leaf" transform="translate(151 32) rotate(-49) scale(.87)"/><use href="#leaf" transform="translate(187 26) rotate(-21) scale(1.07)"/><use href="#leaf" transform="translate(171 62) rotate(-5) scale(1.13)"/>
-   </g>
-   <g fill="#b67c48"><circle cx="68" cy="59" r="3.5"/><circle cx="99" cy="50" r="3"/><circle cx="159" cy="34" r="3"/><circle cx="167" cy="28" r="3.8"/><circle cx="182" cy="49" r="3.8"/><circle cx="191" cy="52" r="3.4"/><circle cx="146" cy="74" r="3.2"/></g>
-  </svg>
- </div>
- <nav aria-label="Family history sections"><button data-tab="pedigree" aria-current="true">Family tree</button><button data-tab="sources" aria-current="false">Places &amp; sources</button><button data-tab="genetics" aria-current="false">DNA &amp; traits</button></nav>
+</style>
+<header>
+<h1><svg viewBox="0 0 50 54" aria-hidden="true"><path d="M5 52Q13 27 37 11M16 33L13 17M24 24L42 23M10 43L29 37" fill="none" stroke="#214b29" stroke-width="2"/><path d="M28 20Q26 5 46 1Q43 16 28 20M15 29Q3 24 10 8Q21 17 15 29M25 24Q35 15 49 24Q36 32 25 24M12 43Q23 29 37 36Q30 48 12 43M8 42Q-1 38 1 26Q11 31 8 42"/></svg>The Lanning family tree</h1>
+<div class="search"><input type="search" id="query" placeholder="Find a person" aria-label="Find a person" autocomplete="off"><div id="results" hidden></div></div>
 </header>
-<main class="wrap">
- <section id="pedigree">
-  <div class="between charthead">
-   <div class="row">
-    <div class="modes screenOnly" role="group" aria-label="Tree view"><button id="wholeBtn" aria-pressed="true">Whole tree</button><button id="branchBtn" aria-pressed="true">Ancestors</button><button id="allBtn" aria-pressed="false">Everyone</button></div>
-    <button class="link screenOnly" id="backBtn" hidden>Back to me</button>
-   </div>
-   <button id="extraBtn" class="primary"><span aria-hidden="true">＋</span> Add relative</button>
-  </div>
-  <div class="row screenOnly" id="jump" style="margin:12px 0 15px;flex-wrap:wrap"></div><div id="mapPanel">
-<div class="row screenOnly" style="flex-wrap:wrap;margin:0 0 10px;gap:7px">
-<select id="findPerson" aria-label="Find a relative" style="width:245px;max-width:100%"></select>
-<button id="shrink" aria-label="Zoom out">−</button><span id="pct"></span><button id="enlarge" aria-label="Zoom in">+</button><button id="fit">Fit all</button>
-</div>
-<div id="readout" class="note screenOnly" aria-live="polite"></div>
-<div id="viewport"><svg id="whole" xmlns="http://www.w3.org/2000/svg" aria-label="Connected Lanning family tree"></svg></div>
-</div>
-<div id="heading" class="between"></div>
-  <div id="branch">
-   <div id="graphic" class="tree" role="group" aria-label="Family diagram. Each pair is connected to their child. Empty spaces are prompts, not people."></div>
-   <div id="links"></div>
-  </div>
-  <div id="directory" hidden></div>
-  <div class="infobar">
-   <div class="row legend"><span class="row"><i class="key gold"></i>Family account</span><span class="row"><i class="key cited"></i>Record cited</span><span class="row"><i class="key lead"></i>Possible match</span></div>
-   <button id="notesBtn" hidden></button>
-  </div>
-  <div class="hint">
-   <svg aria-hidden="true"><use href="#sprig"/></svg>
-   <div><p id="prompt"></p><p class="note">Select any box to edit it. Use <strong>Earlier generations</strong> to follow a branch, even through an unknown name. <strong>Everyone</strong> shows all family connections.</p></div>
-  </div>
- </section>
- <section id="sources" hidden><div id="depth"></div><div id="places"></div><div id="ledger"></div></section><section id="genetics" hidden><div id="report"></div></section>
+<nav><button id="back">← Back</button><div class="switch"><button id="local">Family</button><button id="whole">Whole tree</button></div><span id="count"></span></nav>
+<main>
+<section id="family" aria-label="Family"></section>
+<section id="overview" hidden>
+<div class="tools"><button id="expand">Expand all</button><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+<div id="map" tabindex="0" aria-label="Connected tree"><div id="canvas"></div></div>
+</section>
 </main>
-<footer class="wrap"><span class="sig">Read-only copy</span><p class="fine">Shared for viewing. Research notes and sources are kept in the family’s private archive.</p></footer>
-<dialog id="personDlg" aria-labelledby="personTitle">
- <form id="personForm" autocomplete="off">
-  <div class="dhead"><h2 id="personTitle">Family member</h2><button type="button" class="square close" aria-label="Close without saving">×</button></div>
-  <p id="connection" class="fine"></p>
-  <div class="fields">
-   <label class="wide">Name as you want it shown<input name="name" required maxlength="140" placeholder="Full name, initial or family nickname" dir="auto"></label>
-   <label class="wide">Birth surname, former names or spellings<input name="alias" maxlength="240" dir="auto"></label>
-   <label class="additional">How are they related?<input name="rel" id="rel" maxlength="65" list="relationships" placeholder="e.g. Half-sibling"></label>
-   <datalist id="relationships"><option>Sibling</option><option>Half-sibling</option><option>Partner</option><option>Spouse</option><option>Child</option><option>Grandchild</option><option>Aunt</option><option>Uncle</option><option>Cousin</option><option>Parent</option><option>Adoptive parent</option><option>Stepparent</option><option>Foster parent</option><option>Guardian</option><option>Niece</option><option>Nephew</option><option>Great-aunt</option><option>Great-uncle</option><option>Parent-in-law</option></datalist>
-   <label class="additional">Of which family member?<select name="to" id="to"></select></label>
-   <label class="direct wide">Parent relationship, if known<select name="parentType"><option>Parent</option><option>Biological parent</option><option>Adoptive parent</option><option>Stepparent</option><option>Foster parent</option><option>Guardian</option></select></label>
-   <label>Birth year, approximate is fine<input name="birth" maxlength="32" placeholder="Year or decade"></label>
-   <label>Birthplace<input name="place" maxlength="175" placeholder="Town, region, country" dir="auto"></label>
-   <label>Life status<select name="life"><option value="">Unknown or private</option><option value="living">Living</option><option value="deceased">Deceased</option></select></label>
-   <label>Death year, if known<input name="death" maxlength="32"></label>
-   <label class="wide">Other places, moves, death or burial place<input name="moves" maxlength="400" dir="auto"></label>
-   <label class="wide"><span id="evidenceLabel">Evidence for this relationship</span><select name="status"><option value="memory">Family account</option><option value="cited">Record cited</option><option value="lead">Possible match only</option></select></label>
-   <label class="wide">Source and what it supports<textarea name="source" maxlength="3500" rows="2" placeholder="Interview, archive, obituary, date, page or link. Which people does it name?" dir="auto"></textarea></label>
-   <label class="wide">Stories, uncertainties or other connections<textarea name="notes" maxlength="4000" rows="2" dir="auto"></textarea></label>
-  </div>
-  <p class="note">Use initials for living relatives if you prefer. Omit full birth dates, home addresses, IDs and private details.</p>
-  <div class="between foot"><button id="removePerson" type="button" class="warn">Clear entry</button><div class="editrow"><button type="button" class="close">Cancel</button><button class="primary">Apply changes</button></div></div>
-  <div id="removeConfirm" hidden class="gap"><p class="warning" id="removeText"></p><div class="row"><button type="button" id="abortClear">Keep entry</button><button type="button" class="warn" id="confirmClear">Clear entry</button></div></div>
- </form>
-</dialog>
-<dialog id="dnaDlg" aria-labelledby="dnaTitle">
- <form id="dnaForm" autocomplete="off">
-  <div class="dhead"><h2 id="dnaTitle">Ancestry report</h2><button type="button" class="square close" aria-label="Close without saving">×</button></div>
-  <p class="note">Use one provider and one level of regions at a time. Leave out overlapping subregions, kit numbers, match names and raw DNA.</p>
-  <div class="fields"><label>Test provider<input name="provider" maxlength="120"></label><label>Report date or version<input name="date" maxlength="70"></label></div>
-  <div id="dnaRows"></div>
-  <div class="between gap"><button type="button" id="addRegion">＋ Add region</button><b id="total" aria-live="polite"></b></div>
-  <p class="warning" id="dnaError" role="alert"></p>
-  <div class="between foot"><button type="button" class="close">Cancel</button><button class="primary">Apply report</button></div>
- </form>
-</dialog>
+<footer><div class="legend"><span class="cited">Record</span><span class="memory">Family account</span><span class="lead">Possible match</span></div></footer>
 <script type="application/json" id="archive">{"version": 1, "placements": {"R1": ["1", "Partner"], "R2": ["R1", "Sister"], "R3": ["R1", "Mother"], "R4": ["R1", "Father"], "R5": ["R4", "Child"], "R6": ["R4", "Child"], "R7": ["1", "Sibling"], "R8": ["1", "Sibling"], "R9": ["1", "Sibling"], "R10": ["1", "Sibling"], "R11": ["2", "Sibling"], "R12": ["2", "Sibling"], "R13": ["2", "Sibling"], "R14": ["2", "Sibling"], "R15": ["3", "Sibling"], "R16": ["3", "Sibling"], "R17": ["14", "Son"], "R18": ["4", "Sibling"], "R19": ["4", "Sibling"], "R20": ["4", "Spouse"], "R21": ["7", "Brother"], "R22": ["7", "Sister"], "R23": ["R22", "Husband"], "R24": ["15", "Husband"], "R25": ["14", "Later spouse"], "R26": ["14", "Sister"], "R27": ["R26", "Husband"], "R28": ["14", "Brother"], "R29": ["14", "Sister"], "R30": ["14", "Sister"], "R31": ["15", "Aunt who raised"], "R32": ["15", "Uncle who raised"], "R33": ["15", "Cousin described as sister"], "R34": ["15", "Cousin described as sister"], "R35": ["R24", "Earlier spouse"], "R36": ["R24", "Daughter"], "R37": ["R24", "Daughter"], "R38": ["R36", "Spouse"], "R39": ["R37", "Spouse"], "R40": ["R24", "Sister"], "R41": ["R24", "Brother"], "R42": ["R24", "Parent"], "R43": ["R24", "Parent"], "R44": ["30", "Brother"], "R45": ["R44", "Wife"], "R46": ["63", "Later husband"], "R47": ["6", "Mother"], "R48": ["R23", "Brother"], "R49": ["R48", "Father"], "R50": ["R48", "Mother"], "R51": ["R50", "Parent"], "R52": ["R50", "Parent"], "R53": ["61", "Possible father"], "R54": ["29", "Half-brother"], "R55": ["29", "Brother"], "R56": ["29", "Brother"], "R57": ["29", "Sister"], "R58": ["29", "Brother"], "R59": ["29", "Brother"], "R60": ["29", "Sister"], "R61": ["31", "Brother"], "R62": ["R44", "Daughter"], "R63": ["R44", "Daughter"], "R64": ["R44", "Likely son"], "R65": ["28", "Brother"], "R66": ["28", "Brother"], "R67": ["28", "Brother"], "R68": ["28", "Sister"], "R69": ["28", "Brother"], "R70": ["28", "Brother"], "R71": ["28", "Brother"], "R72": ["R65", "Wife"], "R73": ["R66", "Likely wife"], "R74": ["R67", "Possible wife"], "R75": ["6", "Father"], "R76": ["R75", "Later spouse"], "R77": ["15", "Brother"], "R78": ["30", "Sister"], "R79": ["30", "Sister"], "R80": ["30", "Brother"], "R81": ["R46", "Son"], "R82": ["30", "Brother"], "R83": ["30", "Sister"], "R84": ["30", "Sister"], "R85": ["R75", "Likely father"], "R86": ["R75", "Likely mother"]}, "people": {"1": {"name": "Jeremy Matthew Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": ""}, "2": {"name": "Theodore Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "3": {"name": "Kristin Butterfield", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "4": {"name": "Richard A. Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1942", "place": "Raymond, WA", "death": "2024", "life": "deceased", "parentType": "Parent"}, "5": {"name": "Sheila Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "6": {"name": "Thomas Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "7": {"name": "Kathleen Everel Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1945", "place": "Washington", "death": "2024", "life": "deceased", "parentType": "Parent"}, "10": {"name": "Otis Herbert Brown", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1921", "place": "Missouri", "death": "1989", "life": "deceased", "parentType": "Parent"}, "11": {"name": "Jeanne DuBois", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "20": {"name": "Otis Herbert Brown Sr.", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "21": {"name": "Lulu Armeda Aldridge", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "14": {"name": "Everett Russell Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1920", "place": "Loomis, WA", "death": "2014", "life": "deceased", "parentType": "Parent"}, "15": {"name": "Dolly Mae Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1922", "place": "Nighthawk, WA", "death": "2012", "life": "deceased", "parentType": "Parent"}, "28": {"name": "C. Russell Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1893", "place": "Montana", "death": "1986", "life": "deceased", "parentType": "Parent"}, "29": {"name": "Julia C. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1895", "place": "Tennessee", "death": "1975", "life": "deceased", "parentType": "Parent"}, "30": {"name": "Charles Cecil Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1890", "place": "Forks Road, Ontario", "death": "1959", "life": "deceased", "parentType": "Parent"}, "31": {"name": "Sadie McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1894", "place": "Tacoma, WA", "death": "1927", "life": "deceased", "parentType": "Parent"}, "57": {"name": "Mary Williams Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1873", "place": "", "death": "1960", "life": "deceased", "parentType": "Parent"}, "58": {"name": "Andrew Donald Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1854", "place": "Carter County, TN", "death": "1916", "life": "deceased", "parentType": "Parent"}, "59": {"name": "Florence E. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1861", "place": "Mountain City, TN", "death": "1931", "life": "deceased", "parentType": "Parent"}, "60": {"name": "Thomas Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "61": {"name": "Mary E. Sider", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "62": {"name": "Timothy V. McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1848", "place": "Nova Scotia", "death": "1929", "life": "deceased", "parentType": "Parent"}, "63": {"name": "Eliza Ann Mullin", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1864", "place": "Quebec, Canada", "death": "1946", "life": "deceased", "parentType": "Parent"}, "115": {"name": "Anna Pettijohn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "116": {"name": "Andrew Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "117": {"name": "Jennie Morton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "124": {"name": "Timothy McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "125": {"name": "Sarah Ann McKeen", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "126": {"name": "Archie Mullin", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "127": {"name": "Sarah Strong", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "R1": {"name": "Taylor Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Partner"}, "R2": {"name": "Maeghan Renae Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "2005", "life": "deceased", "to": "R1", "rel": "Sister"}, "R3": {"name": "Katey Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R1", "rel": "Mother"}, "R4": {"name": "Edward Kennedy", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R1", "rel": "Father"}, "R5": {"name": "Tyler McGeorge", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R4", "rel": "Child"}, "R6": {"name": "Savannah Fox", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R4", "rel": "Child"}, "R7": {"name": "Benjamin Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R8": {"name": "Theodore Pearson Jr.", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R9": {"name": "Casey Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R10": {"name": "Madison Mitchell", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R11": {"name": "Joline Turner", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "2", "rel": "Sibling"}, "R12": {"name": "LeAnn Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "2", "rel": "Sibling"}, "R13": {"name": "Richard Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "2", "rel": "Sibling"}, "R14": {"name": "Calvin Dean Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1973", "place": "", "death": "1991", "life": "deceased", "to": "2", "rel": "Sibling"}, "R15": {"name": "TC Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "3", "rel": "Sibling"}, "R16": {"name": "Connie M. Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "3", "rel": "Sibling"}, "R17": {"name": "Ethan Akers", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "14", "rel": "Son"}, "R18": {"name": "Bonnie Jones", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "4", "rel": "Sibling"}, "R19": {"name": "Suse Hardy", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "4", "rel": "Sibling"}, "R20": {"name": "Leila Smith", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "4", "rel": "Spouse"}, "R21": {"name": "Gerald Stuart Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1942", "place": "Washington", "death": "1997", "life": "deceased", "to": "7", "rel": "Brother"}, "R22": {"name": "Julie Ann McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "7", "rel": "Sister"}, "R23": {"name": "Philip McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R22", "rel": "Husband"}, "R24": {"name": "Warren Franklin Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1921", "place": "Withrow, WA", "death": "2012", "life": "deceased", "to": "15", "rel": "Husband"}, "R25": {"name": "Audrey I. Carey", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "14", "rel": "Later spouse"}, "R26": {"name": "Helen Bennett", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "14", "rel": "Sister"}, "R27": {"name": "David Bennett", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R26", "rel": "Husband"}, "R28": {"name": "Clifford B. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1923", "place": "", "death": "1938", "life": "deceased", "to": "14", "rel": "Brother"}, "R29": {"name": "Mary Fritts", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1918", "place": "", "death": "2006", "life": "deceased", "to": "14", "rel": "Sister"}, "R30": {"name": "Evelyn Berger", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1921", "place": "", "death": "2007", "life": "deceased", "to": "14", "rel": "Sister"}, "R31": {"name": "Hazel L. Oaks", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1906", "place": "Washington", "death": "1984", "life": "deceased", "to": "15", "rel": "Aunt who raised"}, "R32": {"name": "Harold F. Oaks", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1895", "place": "", "death": "1967", "life": "deceased", "to": "15", "rel": "Uncle who raised"}, "R33": {"name": "Amber Lockett", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "15", "rel": "Cousin described as sister"}, "R34": {"name": "Carolyn Clayton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "15", "rel": "Cousin described as sister"}, "R35": {"name": "Margaret Rairdan", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Earlier spouse"}, "R36": {"name": "Beverly Boxleitner", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Daughter"}, "R37": {"name": "Verita Rowton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Daughter"}, "R38": {"name": "Dick Boxleitner", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R36", "rel": "Spouse"}, "R39": {"name": "Dale Rowton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R37", "rel": "Spouse"}, "R40": {"name": "Donna Harvey", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Sister"}, "R41": {"name": "Dean Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Brother"}, "R42": {"name": "Winifred Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1896", "place": "", "death": "1970", "life": "deceased", "to": "R24", "rel": "Parent"}, "R43": {"name": "Ella Love", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1903", "place": "", "death": "1993", "life": "deceased", "to": "R24", "rel": "Parent"}, "R44": {"name": "John B. Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1884", "place": "Forks Road, Ontario", "death": "1946", "life": "deceased", "to": "30", "rel": "Brother"}, "R45": {"name": "Ethel F. Pursley", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R44", "rel": "Wife"}, "R46": {"name": "Harry W. Harris", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1860", "place": "Canada", "death": "1934", "life": "deceased", "to": "63", "rel": "Later husband"}, "R47": {"name": "Blanche Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "c. 1915", "place": "Everett, WA", "death": "", "life": "", "to": "6", "rel": "Mother"}, "R48": {"name": "Wayne Oscar McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1950", "place": "The Dalles, OR", "death": "2023", "life": "deceased", "to": "R23", "rel": "Brother"}, "R49": {"name": "Wilber Fred McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R48", "rel": "Father"}, "R50": {"name": "Leta Velma Baker", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1922", "place": "Dufur, OR", "death": "2016", "life": "deceased", "to": "R48", "rel": "Mother"}, "R51": {"name": "Sidney Baker", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R50", "rel": "Parent"}, "R52": {"name": "Velma Baker", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R50", "rel": "Parent"}, "R53": {"name": "Adam Sider", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "to": "61", "rel": "Possible father"}, "R54": {"name": "James Hugh Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1882", "place": "Tennessee", "death": "1956", "life": "deceased", "to": "29", "rel": "Half-brother"}, "R55": {"name": "Harry Morton Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1889", "place": "Tennessee", "death": "1959", "life": "deceased", "to": "29", "rel": "Brother"}, "R56": {"name": "John H. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1890", "place": "Tennessee", "death": "1960", "life": "deceased", "to": "29", "rel": "Brother"}, "R57": {"name": "Jennie F. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1893", "place": "Tennessee", "death": "", "life": "", "to": "29", "rel": "Sister"}, "R58": {"name": "Eugene H. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1898", "place": "Tennessee", "death": "", "life": "", "to": "29", "rel": "Brother"}, "R59": {"name": "Herbert C. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1903", "place": "Tennessee", "death": "", "life": "", "to": "29", "rel": "Brother"}, "R60": {"name": "Thelma R. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1906", "place": "Washington", "death": "1981", "life": "deceased", "to": "29", "rel": "Sister"}, "R61": {"name": "Archie T. McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1886", "place": "Butte, MT", "death": "1957", "life": "deceased", "to": "31", "rel": "Brother"}, "R62": {"name": "Marion E. Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1912", "place": "", "death": "", "life": "", "to": "R44", "rel": "Daughter"}, "R63": {"name": "Julia E. Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1917", "place": "", "death": "", "life": "", "to": "R44", "rel": "Daughter"}, "R64": {"name": "John Douglas Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "c. 1914–15", "place": "", "death": "1994", "life": "deceased", "to": "R44", "rel": "Likely son"}, "56": {"name": "Edward James Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1865", "place": "Barre, VT", "death": "1956", "life": "deceased", "parentType": "Parent"}, "112": {"name": "James Fisher Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "113": {"name": "Prusia Hill", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "114": {"name": "Eusebius Jasper Williams", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "R65": {"name": "Leon Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1896", "place": "Montana", "death": "1976", "life": "deceased", "to": "28", "rel": "Brother"}, "R66": {"name": "Warren J. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1897", "place": "Montana", "death": "1987", "life": "deceased", "to": "28", "rel": "Brother"}, "R67": {"name": "Cecil Hill Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1899", "place": "North Dakota", "death": "1992", "life": "deceased", "to": "28", "rel": "Brother"}, "R68": {"name": "Anna Lenora Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1901", "place": "Washington", "death": "1992", "life": "deceased", "to": "28", "rel": "Sister"}, "R69": {"name": "Clay A. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1905", "place": "Washington", "death": "", "life": "", "to": "28", "rel": "Brother"}, "R70": {"name": "Lester T. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1908", "place": "Washington", "death": "", "life": "", "to": "28", "rel": "Brother"}, "R71": {"name": "Stuart W. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1914", "place": "", "death": "1993", "life": "deceased", "to": "28", "rel": "Brother"}, "R72": {"name": "Lela Woods", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1902", "place": "", "death": "1994", "life": "deceased", "to": "R65", "rel": "Wife"}, "R73": {"name": "Dorothy E. Woods", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "1895", "place": "", "death": "1983", "life": "deceased", "to": "R66", "rel": "Likely wife"}, "R74": {"name": "Annie I. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "1908", "place": "", "death": "1999", "life": "deceased", "to": "R67", "rel": "Possible wife"}, "R75": {"name": "Charles Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "1907", "place": "Virginia, MN", "death": "1957", "life": "deceased", "to": "6", "rel": "Father"}, "R76": {"name": "Dorothy L. Flynn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1909", "place": "Silver City, IA", "death": "1960", "life": "deceased", "to": "R75", "rel": "Later spouse"}, "R77": {"name": "Charles Clifford Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1919", "place": "", "death": "2003", "life": "deceased", "to": "15", "rel": "Brother"}, "R78": {"name": "Mary Olive Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1893", "place": "Canada", "death": "1916", "life": "deceased", "to": "30", "rel": "Sister"}, "R79": {"name": "Ina Genevieve Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1888", "place": "Canada", "death": "1969", "life": "deceased", "to": "30", "rel": "Sister"}, "R80": {"name": "James Hartford Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1886", "place": "Forks Road, Ontario", "death": "1962", "life": "deceased", "to": "30", "rel": "Brother"}, "R81": {"name": "Harry C. Harris", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1890", "place": "Montana", "death": "", "life": "", "to": "R46", "rel": "Son"}, "118": {"name": "Reuben Fritts", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "119": {"name": "Keziah Cress", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "R82": {"name": "Joseph Oren Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1875", "place": "Forks Road, Ontario", "death": "1948", "life": "deceased", "to": "30", "rel": "Brother"}, "R83": {"name": "Villa Fess", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "30", "rel": "Sister"}, "R84": {"name": "Jessie Smith", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "30", "rel": "Sister"}, "R85": {"name": "Thomas Arthur Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "c. 1881", "place": "St. Peter, MN", "death": "", "life": "", "to": "R75", "rel": "Likely father"}, "R86": {"name": "Mary Hirvela", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "1888", "place": "Hancock, MI", "death": "1925", "life": "deceased", "to": "R75", "rel": "Likely mother"}}, "sources": {}, "dna": {"provider": "", "date": "", "rows": []}, "next": 87}</script>
 <script>
-'use strict';
-const $=id=>document.getElementById(id), qa=(q,root=document)=>Array.from(root.querySelectorAll(q));
-const original=document.documentElement.cloneNode(true);
-const book=JSON.parse($('archive').textContent), people=book.people;
-const names={memory:'Family account',cited:'Record cited',lead:'Possible match'};
-const labels={memory:'○ Family account',cited:'● Record cited',lead:'◇ Possible match'};
-const make=(tag,cls='',content='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content!=='')e.textContent=content;return e};
-function btn(t,fn,cls=''){const b=make('button',cls,t);b.type='button';b.onclick=fn;return b}
-const ref=id=>String(id).padStart(2,'0'), extra=id=>id.startsWith('R'), direct=id=>!extra(id);
-const numberGen=id=>BigInt(id).toString(2).length-1;
-const up=(id,n=0)=>String(BigInt(id)*2n+BigInt(n));
-function toward(id){return id==='1'?'':extra(id)?people[id]?.to||'1':String(BigInt(id)/2n)}
-const role=id=>extra(id)?people[id]?.rel||'Relative':['You','Parent','Grandparent','Great-grandparent','2nd great-grandparent','3rd great-grandparent'][numberGen(id)]||'Ancestor, '+numberGen(id)+' generations back';
-const known=id=>people[id]?.name||(id==='1'?'You':role(id)+' '+ref(id));
-function relation(id){
- if(id==='1')return 'Starting person';
- const p=people[id], to=toward(id);
- return (extra(id)?p.rel:p?.parentType||'Parent')+' of '+(to==='1'&&!people[to]?'you':known(to));
-}
-function chain(id){let a=[];while(id&&!a.includes(id)){a.push(id);id=toward(id)}return a.reverse()}
-const accessible=()=>Object.keys(people);
-function allKeys(){const keys=new Set(['1']); for(const id of accessible()) for(const k of chain(id))keys.add(k); return [...keys]}
-const viaLead=id=>chain(id).some(x=>people[x]?.status==='lead');
-function life(p){return [p.birth&&('b. '+p.birth),p.place,p.death?('d. '+p.death):p.life==='deceased'?'Deceased':''].filter(Boolean).join(' · ')}
-function ev(id){return viaLead(id)&&people[id]?.status!=='lead'?'Path includes a possible match':labels[people[id]?.status]||''}
-let mode='whole',root='1',active='pedigree',editId='',dirty=false;
-function changed(){dirty=true;$('feedback').textContent='Changes are in this tab. Save a copy before closing.';refresh()}
-function setActive(id){
- active=id;
- for(const b of qa('[data-tab]')){b.setAttribute('aria-current',String(b.dataset.tab===id));$(b.dataset.tab).hidden=b.dataset.tab!==id}
- if(id==='pedigree')renderTree();
- window.scrollTo({top:0,behavior:'instant'});
-}
-for(const b of qa('[data-tab]'))b.onclick=()=>setActive(b.dataset.tab);
-$('notesBtn').onclick=()=>setActive('sources');
-function selectView(v,id){mode=v;if(id)root=id;renderTree()}
-$('backBtn').onclick=()=>selectView('branch','1');
-$('branchBtn').onclick=()=>selectView('branch');
-$('allBtn').onclick=()=>selectView('all');
-$('extraBtn').onclick=()=>openPerson(null);
-function ancestorBox(id,pos,title){
- const info=people[id], holder=make('div','node '+pos+(!info?' empty':'')+(viaLead(id)?' lead':''));
- holder.dataset.person=id;
- const b=btn('',()=>openPerson(id),'person'),line=make('span','ncap',title);
- line.append(make('b','',ref(id)));b.append(line);
- b.append(make('span','nname',info?.name||(id==='1'?'Your name':role(id))));
- if(info){
-  if(id!=='1'&&info.parentType&&info.parentType!=='Parent')b.append(make('span','details',info.parentType));
-  if(life(info))b.append(make('span','details',life(info)));
-  b.append(make('span','meta',ev(id)));
- }else b.append(make('span','faint','＋ Add name'));
- b.setAttribute('aria-label',(info?'Edit ':'Add ')+known(id)+' · '+ref(id)+' · '+relation(id));
- holder.append(b);
- if(pos.startsWith('g')){
-  const step=btn('Earlier generations ↑',()=>{selectView('branch',id);$('graphic').querySelector('.root button').focus()},'view');
-  step.setAttribute('aria-label','See earlier generations of '+known(id));holder.append(step)
- }
- return holder;
-}
-function drawLinks(){
- if(mode!=='branch'||active!=='pedigree')return;
- const g=$('graphic'),s=$('lines');if(!s||g.offsetWidth===0)return;
- const bounds=g.getBoundingClientRect(),mob=matchMedia('(max-width:700px)').matches&&!matchMedia('print').matches;
- s.replaceChildren();
- function loc(sel){const box=g.querySelector('.'+sel).getBoundingClientRect();return {x:box.left-bounds.left+box.width/2,y:box.top-bounds.top+box.height/2,t:box.top-bounds.top,b:box.bottom-bounds.top,l:box.left-bounds.left}}
- const a=loc('pa'), b=loc('pb'), c=loc('root'),d=[0,1,2,3].map(i=>loc('g'+i));
- function path(d,color){
- const el=document.createElementNS(s.namespaceURI,'path');el.setAttribute('d',d);el.setAttribute('stroke',color);el.setAttribute('stroke-width','1.55');el.setAttribute('fill','none');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');s.append(el);
- }
- function fork(p,u,v,clr){
-  const y=mob?(p.b+Math.min(u.t,v.t))/2:(p.t+Math.max(u.b,v.b))/2;
-  path('M'+p.x+' '+(mob?p.b:p.t)+'V'+y+' M'+u.x+' '+(mob?u.t:u.b)+'V'+y+'H'+v.x+'V'+(mob?v.t:v.b),clr)
- }
- fork(c,a,b,'#97643f');
- [a,b].forEach((p,i)=>{
- const one=d[i*2],two=d[i*2+1],color=i?'#8c6375':'#558571';
- if(mob){path('M'+p.x+' '+p.b+'V'+(p.b+13)+'H'+(one.l-8)+'V'+two.y+'H'+two.l+'M'+(one.l-8)+' '+one.y+'H'+one.l,color)}
- else fork(p,one,two,color)
- })
-}
-function item(id){
- const p=people[id],b=btn('',()=>openPerson(id),'item'+(viaLead(id)?' possible':''));
- b.dataset.key=id;b.append(make('span','ref',ref(id)),make('span','nname',known(id)),make('span','details',relation(id)));
- if(p&&life(p))b.append(make('span','details',life(p)));
- b.append(make('span','evidence',p?ev(id):'Open space'));
- return b;
-}
-function allList(){
- const all=allKeys(),children=new Map();
- all.forEach(id=>{let t=toward(id);if(!children.has(t))children.set(t,[]);children.get(t).push(id)});
- function build(id){
- const li=make('li');li.append(item(id));
- const kids=children.get(id)||[];
- if(kids.length){const list=make('ul');for(const child of kids)list.append(build(child));li.append(list)}
- return li
- }
- const list=make('ul','list');list.append(build('1'));return list
-}
-const NS='http://www.w3.org/2000/svg';
-let zoomMap=1,selectedMap='',mapPositions={},linksMap=[],mapWidth=5050,mapHeight=1890;
-const mapLeft=-1510;
-function svgEl(tag,attrs,parent,txt){
- const el=document.createElementNS(NS,tag);
- for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
- if(txt!==undefined)el.textContent=txt;parent.append(el);return el
-}
-function scaleMap(z,point){
- const v=$('viewport'),svg=$('whole');
- const min=v.clientWidth/mapWidth;
- z=Math.max(min,Math.min(2,z));
- const cx=point?.x??(v.scrollLeft+v.clientWidth/2)/zoomMap,cy=point?.y??(v.scrollTop+v.clientHeight/2)/zoomMap;
- svg.style.width=mapWidth*z+'px';svg.style.height=mapHeight*z+'px';zoomMap=z;
- v.scrollLeft=cx*z-v.clientWidth/2;v.scrollTop=cy*z-v.clientHeight/2;
- $('pct').textContent=Math.round(z*100)+'%';
-}
-window.addEventListener('resize',()=>{if(mode==='whole'&&active==='pedigree'&&!selectedMap)requestAnimationFrame(fitMap)});
-function fitMap(){scaleMap(0,{x:0,y:0})}
-function focusMap(i,zoom=true){
- const p=mapPositions[i];if(!p)return;
- selectedMap=i;
- const ids=new Set([i]);for(const id of accessible())if((mapPositions[id].y>1890||p.y>1890)&&(toward(id)===i||toward(i)===id))ids.add(id);
- for(const e of linksMap){const hit=e.ids.includes(i);e.el.style.opacity=hit?1:.18;if(hit)e.ids.forEach(k=>ids.add(k))}
- for(const g of qa('#whole g[data-id]')){g.style.opacity=ids.has(g.dataset.id)?1:.3;g.firstElementChild.setAttribute('stroke-width',g.dataset.id===i?6:2)}
- const d=$('readout');d.replaceChildren(make('b','',known(i)+' · '));
- d.append(make('span','',p.desc));
- if(zoom)scaleMap(Math.max(.79,zoomMap),{x:p.x-mapLeft,y:p.y})
-}
-function overview(){
- selectedMap='';for(const el of qa('#whole g[data-id],#whole path'))el.style.opacity=1;
- for(const el of qa('#whole g[data-id] rect'))el.setAttribute('stroke-width',2);
- $('readout').textContent='Read-only view. Select a person to highlight their connections. Drag to move around the tree.';fitMap()
-}
-function renderWhole(){
- const s=$('whole'),v=$('viewport');s.replaceChildren();mapPositions={};linksMap=[];
- const pos=mapPositions,ink='#153e37',green='#296854',gold='#a15924',violet='#81506b',blue='#416e8b';
- function node(id,x,y,desc='',size=0){
-  id=String(id);if(!people[id])return;
-  pos[id]={x,y,desc:desc||relation(id),w:[201,252,288][size],h:[75,98,110][size],size}
- }
- function row(y,arr){for(const entry of arr){const [id,x,desc,size]=entry;node(id,x,y,desc,size)}}
- row(104,[[112,-1160],[113,-920],[114,-600],[115,-350],[116,655],[117,900],[118,1140],[119,1375],['R53',1610,'Possible father of Mary E.'],[124,2060],[125,2275],[126,2500],[127,2715]]);
- row(312,[[56,-1040,'Father of Russell',1],[57,-475,'Mother of Russell',1],[58,655,'Father of Julia',1],[59,945,'Mother of Julia',1],[60,1320,'Father of Charles',1],[61,1610,'Mother of Charles',1],[62,2180,'Father of Sadie',1],[63,2490,'Mother of Sadie',1],['R46',2740,'Eliza’s later husband']]);
- const holmesSiblings=['R65','R66','R67','R68','R69','R70','R71'];
- holmesSiblings.forEach((id,j)=>node(id,-1340+j*235,535,j===3?'Sister of Russell':'Brother of Russell'));
- row(687,[['R72',-1340,'Leon’s wife'],['R73',-1105,'Likely wife of Warren'],['R74',-870,'Possible wife of Cecil']]);
- row(535,[[28,370,'Everett’s father',1],[29,665,'Everett’s mother',1],[30,1410,'Dolly’s father',1],[31,1760,'Dolly’s mother',1],['R42',2460],['R43',2710],['R51',3110],['R52',3350]]);
- for(let i=0;i<6;i++)node('R'+(54+i),935+i%2*215,451+Math.floor(i/2)*84,i?'Sibling of Julia':'Half-brother of Julia');
- node('R60',520,707,'Sister of Julia');
- node('R61',2090,535,'Sadie’s brother');
- node('R77',2140,650,'Dolly’s brother');
- row(420,[['R78',1845,'Charles’s sister'],['R79',2055,'Charles’s sister'],['R80',2292,'Charles’s brother'],['R82',2640,'Charles’s brother'],['R83',2850,'Charles’s sister'],['R84',3060,'Charles’s sister'],['R81',3400,'Harry’s son']]);
- row(707,[['R45',955,'John’s wife'],['R44',1190,'Brother of Charles'],['R40',2730,'Warren’s sister'],['R41',2960,'Warren’s brother']]);
- row(902,[['R27',124,'Helen’s husband'],['R26',350,'Everett’s sister'],['R28',568,'Everett’s brother'],['R29',785,'Everett’s sister'],['R30',1002,'Everett’s sister'],['R25',1219,'Everett’s later wife'],[14,1470,'Kathy’s father',1],[15,1780,'Kathy’s mother',1],['R24',2450,'Kathy’s stepfather',1],['R35',2732,'Warren’s earlier wife'],['R49',3050,'Wayne’s father',1],['R50',3350,'Wayne’s mother',1]]);
- row(754,[['R62',1400,'John & Ethel’s daughter'],['R64',1610,'Likely son of John & Ethel'],['R63',1820,'John & Ethel’s daughter']]);
- row(767,[['R31',2030,'Aunt who raised Dolly'],['R32',2240,'Uncle who raised Dolly']]);
- row(1010,[['R33',1940,'Dolly’s cousin'],['R34',2160,'Dolly’s cousin']]);
- row(902,[[20,-450,'Father of Otis'],[21,-230,'Mother of Otis']]);
- row(1057,[[10,-340,'Sheila’s father'],[11,-130,'Sheila’s mother'],['R18',80,'Dick’s sister'],['R19',290,'Dick’s sibling'],['R85',505,'Likely father of Charles'],['R86',715,'Likely mother of Charles'],['R76',930,'Charles’s later wife'],['R75',1150,'Thomas’s father'],['R47',1360,'Thomas’s mother']]);
- row(1220,[['R20',125,'Dick’s spouse'],[4,398,'Ted’s father',1],[5,691,'Ted’s mother',1],['R17',966,'Kathy’s half-brother',1],[6,1228,'Kristin’s father',1],[7,1489,'Kristin’s mother',1],['R21',1723,'Kathy’s brother'],['R22',1958,'Adopted by Warren',1],['R23',2212,'Julie’s husband',1],['R36',2440,'Margaret & Warren’s child'],['R38',2670,'Beverly’s spouse'],['R37',2900,'Margaret & Warren’s child'],['R39',3130,'Verita’s spouse'],['R48',3380,'Philip’s brother']]);
- row(1480,[['R11',138,'Ted’s sibling'],['R12',362,'Ted’s sibling'],['R13',586,'Ted’s sibling'],[2,855,'Jeremy’s father',1],[3,1165,'Jeremy’s mother',1],['R15',1450,'Kristin’s sibling'],['R16',1680,'Kathy’s daughter'],['R3',2240,'Taylor’s mother',1],['R4',2590,'Taylor’s father',1]]);
- node('R14',138,1580,'Ted’s sibling');
- row(1755,[['R7',135,'Jeremy’s sibling'],['R8',374,'Jeremy’s sibling'],['R9',611,'Jeremy’s sibling'],['R10',848,'Jeremy’s sibling'],[1,1170,'Born Jeremy Matthew Pearson',2],['R1',1550,'Jeremy’s partner',2],['R2',1890,'Taylor’s sister'],['R5',2450,'Taylor’s half-sibling'],['R6',2750,'Taylor’s half-sibling']]);
- const placements=book.placements||{};
- for(const [i,old] of Object.entries(placements))if(pos[i]&&(old[0]!==people[i].to||old[1]!==people[i].rel))delete pos[i];
- const added=accessible().filter(i=>!pos[i]);mapHeight=1890+Math.ceil(added.length/11)*125;
- added.forEach((i,j)=>node(i,180+j%11*310,1930+Math.floor(j/11)*125,relation(i),1));
- s.setAttribute('viewBox',[mapLeft,0,mapWidth,mapHeight].join(' '));
- svgEl('rect',{x:mapLeft,width:mapWidth,height:mapHeight,fill:'#faf8f1'},s);
- function label(x,y,t,color=green,size=18,align='middle'){
-  return svgEl('text',{x,y,'text-anchor':align,fill:color,'font-family':'Arial,sans-serif','font-size':size,'font-weight':600},s,t)
- }
- function line(ids,points,type=''){
-  ids=ids.map(String);if(ids.some(k=>!pos[k]||added.includes(k)))return;
-  const el=svgEl('path',{d:'M'+points.map(p=>p.join(' ')).join(' L'),fill:'none',stroke:type==='?'?gold:type==='p'?violet:type==='s'?blue:green,'stroke-width':type==='s'?2.5:3.5,'stroke-dasharray':type==='?'?'10 7':type==='s'?'3 6':'none','stroke-linecap':'round','stroke-linejoin':'round'},s);
-  linksMap.push({ids,el})
- }
- function family(parents,kids,y,weak=false){
-  parents=parents.filter(k=>pos[k]);kids=kids.filter(k=>pos[k]);if(!parents.length||!kids.length)return;
-  const mid=parents.reduce((t,k)=>t+pos[k].x,0)/parents.length;
-  for(const k of parents){const a=pos[k];line([...parents,...kids],[[a.x,a.y+a.h/2],[a.x,y],[mid,y]],weak?'?':'')}
-  for(const k of kids){const a=pos[k];line([...parents,k],[[mid,y],[a.x,y],[a.x,a.y-a.h/2]],weak?'?':'');svgEl('path',{d:'M'+(a.x-7)+' '+(a.y-a.h/2-10)+'h14l-7 11z',fill:weak?gold:green},s)}
- }
- function pair(a,b,type='p'){if(pos[a]&&pos[b])line([a,b],[[pos[a].x,pos[a].y],[pos[b].x,pos[b].y]],type)}
- family([112,113],[56],207);family([114,115],[57],207,true);family([116,117],[58],207,true);family(['R53'],[61],207,true);
- family([124,125],[62],207);family([126,127],[63],207);pair(63,'R46');
- family([56,57],[28,...holmesSiblings],407);
- pair('R65','R72');pair('R66','R73','?');pair('R67','R74','?');
- line(['R68','R58'],[[-635,572],[-635,787],[810,787],[810,637],[840,637]],'?');
- label(-300,777,'Likely marriage · 1924',gold);
- family([58,59],[29],398);family([118,119],[59],207,true);
- family([60,61],[30],416);family([62,63],[31],475);
- line([60,61,'R78'],[[1610,372],[1845,372],[1845,382]]);svgEl('path',{d:'M1838 372h14l-7 11z',fill:green},s);
- line([60,61,'R79'],[[1845,372],[2055,372],[2055,382]]);svgEl('path',{d:'M2048 372h14l-7 11z',fill:green},s);
- line([60,61,'R80'],[[2055,372],[2292,372],[2292,382]]);svgEl('path',{d:'M2285 372h14l-7 11z',fill:green},s);
- for(const [k,a,b] of [['R82',2292,2640],['R83',2640,2850],['R84',2850,3060]]){line([60,61,k],[[a,372],[b,372],[b,382]]);svgEl('path',{d:'M'+(b-7)+' 372h14l-7 11z',fill:green},s)}
- line(['R46','R81'],[[2841,338],[3400,338],[3400,382]]);svgEl('path',{d:'M3393 372h14l-7 11z',fill:green},s);
- pair(28,29);pair(30,31);pair('R44','R45');
- line([30,'R44'],[[1325,579],[1268,646],[1190,646],[1190,670]],'s');
- for(let i=54;i<=59;i++){const k='R'+i,a=pos[k];if(a)line([29,k],[[780,535],[817,535],[817,a.y],[a.x,a.y]],'s')}
- line([31,'R61'],[[1886,535],[1990,535]],'s');
- line([29,'R60'],[[665,584],[665,611],[520,611],[520,670]],'s');
- for(const k of ['R62','R63','R64'])if(pos[k]){
-  const x=pos[k].x;
-  line(['R44','R45',k],[[1073,707],[1073,768],[1310,768],[1310,700],[x,700],[x,716]],k==='R64'?'?':'');
-  svgEl('path',{d:'M'+(x-6)+' 706h12l-6 10z',fill:k==='R64'?gold:green},s)
- }
- family([28,29],['R28',14],802);line([30,15],[[1410,584],[1410,683],[1925,683],[1925,817],[1780,817],[1780,853]]);
- line([31,15],[[1760,584],[1760,683]]);
- line([30,31,'R77'],[[1925,683],[1985,650],[2040,650]]);
- svgEl('path',{d:'M1773 843h14l-7 11z',fill:green},s);
- family(['R42','R43'],['R24','R40','R41'],627);
- family(['R51','R52'],['R50'],700);
- pair('R27','R26');pair('R25',14);pair(14,15);pair(15,'R24');pair('R24','R35');
- for(const k of ['R26','R29','R30'])if(pos[k])line([14,k],[[1470,865],[1470,838],[pos[k].x,838],[pos[k].x,865]],'s');
- for(const [k,y] of [['R31',825],['R32',825],['R33',954],['R34',954]])if(pos[k])line([15,k],[[1860,902],[1915,y],[pos[k].x,y],[pos[k].x,pos[k].y]],'s');
- family([14],['R17'],981);
- family([14,15],[7,'R21','R22'],1102);
- line(['R24','R22'],[[2370,945],[2310,999],[2310,1143],[1960,1143],[1960,1171]],'s');label(2130,1130,'Adoption',blue);
- family(['R24','R35'],['R36','R37'],1070);
- family(['R49','R50'],['R48'],1090);
- line(['R23','R48'],[[2212,1269],[2212,1310],[3380,1310],[3380,1258]],'s');label(2780,1342,'Brothers',blue);
- pair('R22','R23');pair('R36','R38');pair('R37','R39');
- family(['R75','R47'],[6],1136);pair('R75','R47');pair('R75','R76');
- line([4,'R18'],[[398,1180],[398,1130],[80,1130],[80,1094]],'s');line([4,'R19'],[[398,1180],[398,1130],[290,1130],[290,1094]],'s');
- for(const k of ['R85','R86'])if(pos[k])line(['R85','R86','R75'],[[pos[k].x,1019],[pos[k].x,1000],[1150,1000],[1150,1009]],'?');svgEl('path',{d:'M1143 1009h14l-7 11z',fill:gold},s);
- family([20,21],[10],981);family([10,11],[5],1150);pair(10,11);
- pair('R20',4);pair(4,5);pair(6,7);
- family([4],['R11','R12','R13'],1350);family([4,5],[2],1380);
- line([4,'R14'],[[398,1269],[398,1350],[22,1350],[22,1580],[38,1580]]);
- svgEl('path',{d:'M29 1573v14l10 -7z',fill:green},s);
- family([6,7],[3],1370);family([7],['R16'],1340);
- line([3,'R15'],[[1165,1480],[1450,1480]],'s');
- pair(2,3);family([2,3],[1],1630);
- family(['R3','R4'],['R1'],1595);family(['R4'],['R5','R6'],1660);
- pair(1,'R1');pair('R1','R2','s');
- for(const k of ['R7','R8','R9','R10'])if(pos[k])line([1,k],[[1080,1730],[1015,1680],[pos[k].x,1680],[pos[k].x,1718]],'s');
- label(2900,85,'THE LANNING FAMILY',ink,29,'start');
- label(2900,124,'Read downward from parents to children.',green,21,'start');
- for(const [j,t,color,style] of [[0,'Parent  →  child',green,''],[1,'Partner or spouse',violet,''],[2,'Sibling, care or other kin',blue,'3 6'],[3,'Possible connection',gold,'10 7']]){
- const y=177+j*45;svgEl('path',{d:'M2900 '+y+'h76',stroke:color,'stroke-width':4,'stroke-dasharray':style||'none'},s);label(3000,y+7,t,color,21,'start')}
- const measure=document.createElement('canvas').getContext('2d');
- function textAt(g,t,y,size,font,color,w,weight=400){
-  measure.font=weight+' '+size+'px '+font;const width=measure.measureText(t).width;
-  svgEl('text',{x:0,y,fill:color,'text-anchor':'middle','font-family':font,'font-size':size,'font-weight':weight,...(width>w?{textLength:w,lengthAdjust:'spacingAndGlyphs'}:{})},g,t)
- }
- for(const [id,a] of Object.entries(pos)){
-  const p=people[id],{x,y,w,h,size,desc}=a,root=size===2,weak=viaLead(id);
-  const g=svgEl('g',{'data-id':id,transform:'translate('+x+' '+y+')',tabindex:0,role:'button','aria-label':p.name+' • '+desc,style:'cursor:pointer'},s);
-  svgEl('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:size?13:10,fill:root?ink:weak?'#fff1da':size?'#e2efe7':'#fffefa',stroke:weak?gold:root?ink:size?green:'#8daaa0','stroke-width':2},g);
-  svgEl('title',{},g,p.name+' • '+desc);
-  const c=root?'#ffffff':ink;
-  textAt(g,p.name,size?-12:-4,size===2?26:size?24:20,'Georgia,serif',c,w-18,600);
-  textAt(g,desc,size?13:20,size?17:15,'Arial,sans-serif',root?'#e2efe7':weak?gold:green,w-18);
-  if(size)textAt(g,[p.birth,p.death].filter(Boolean).join(' – ')||p.alias.split(' • ')[0]||' ',35,14,'Arial,sans-serif',root?'#f5d8ac':'#526a60',w-22);
-  g.onclick=()=>{if(!moved){if(selectedMap===id)openPerson(id);else focusMap(id)}};
-  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();moved=false;g.onclick()}};
- }
- const picker=$('findPerson');picker.replaceChildren(new Option('Find a relative…',''));
- for(const i of accessible().sort((a,b)=>known(a).localeCompare(known(b))))picker.add(new Option(known(i),i));
- let drag=null,moved=false;
- v.onpointerdown=e=>{moved=false;drag=[e.clientX,e.clientY,v.scrollLeft,v.scrollTop]};
- v.onpointermove=e=>{if(!drag||!e.buttons)return;const dx=drag[0]-e.clientX,dy=drag[1]-e.clientY;if(Math.abs(dx)+Math.abs(dy)>5){moved=true;v.setPointerCapture(e.pointerId);v.scrollLeft=drag[2]+dx;v.scrollTop=drag[3]+dy}};
- v.onpointerup=v.onpointercancel=()=>drag=null;
- $('fit').onclick=()=>{picker.value='';overview()};$('enlarge').onclick=()=>scaleMap(zoomMap*1.35);$('shrink').onclick=()=>scaleMap(zoomMap/1.35);
- picker.onchange=()=>picker.value?focusMap(picker.value):overview();
- if(added.length)label(45,1858,'Updated relationships  •  Select a card to highlight its relative',green,20,'start');
- requestAnimationFrame(overview)
-}
+const $ = id => document.getElementById(id)
+const {people} = JSON.parse($('archive').textContent)
+const ids = Object.keys(people)
+const links = Object.fromEntries(ids.map(id => [id, []]))
+const evidence = {memory:'Family account', cited:'Record', lead:'Possible match'}
+const mobile = matchMedia('(max-width:760px)')
+const trail = [], folded = new Set()
+let current = '1', overview = false, extended = false
+$('count').textContent = ids.length + ' people'
 
-$('wholeBtn').onclick=()=>selectView('whole','1');
-function renderTree(){
- const whole=mode==='whole';
- $('mapPanel').hidden=!whole;$('jump').hidden=whole;$('heading').hidden=whole;
- $('wholeBtn').setAttribute('aria-pressed',String(whole));
- const branch=mode==='branch',heading=$('heading'),L=$('links'),dir=$('directory');
- $('branch').hidden=!branch;dir.hidden=branch||whole;$('backBtn').hidden=root==='1'||!branch;
- $('branchBtn').setAttribute('aria-pressed',String(branch));$('allBtn').setAttribute('aria-pressed',String(!branch&&!whole));
- heading.replaceChildren();L.replaceChildren();dir.replaceChildren();
- $('jump').replaceChildren();
- for(const [k,label] of [['7','Kathy’s parents'],['14','Holmes & Cook'],['15','Silverthorn & McLean'],['31','McLean & Mullin']])if(people[k])$('jump').append(btn(label,()=>{selectView('branch',k);$('graphic').scrollIntoView({block:'center'})}));
- const ids=accessible(),count=ids.filter(id=>!viaLead(id)).length,leads=ids.length-count;
- $('intro').textContent=true?'Read-only family tree. Amber dashes mark possible, unconfirmed links.':ids.length?ids.length+(ids.length===1?' profile':' profiles')+(leads?' · '+leads+' on possible branches':'')+' · Select a name to trace its connections.':'Start with yourself or any relative you remember. A name and a town are enough.';
- if(whole){renderWhole()}else if(branch){
-  if(root!=='1'){
-   heading.append(make('p','note','Branch through '+chain(root).map(known).join(' → ')));
-   heading.append(btn('One branch closer to me',()=>selectView('branch',toward(toward(root))||'1'),'link'))
+// Each profile stores its relationship to one earlier profile.
+// Reverse the label when viewing that connection from the opposite end.
+for (const id of ids) {
+  if (id === '1') continue
+  const p = people[id], target = p.to || String(Math.floor(+id/2))
+  const rel = p.rel || p.parentType
+  let group = 'Extended family', reverse = 'Relative'
+  if (/parent|mother|father/i.test(rel)) [group,reverse] = ['Parents','Child']
+  else if (/child|daughter|son/i.test(rel)) [group,reverse] = ['Children','Parent']
+  else if (/partner|spouse|husband|wife/i.test(rel)) [group,reverse] = ['Partners','Partner']
+  else if (/cousin/i.test(rel)) reverse = 'Cousin'
+  else if (/sibling|sister|brother/i.test(rel)) [group,reverse] = ['Siblings',/half/i.test(rel)?'Half-sibling':'Sibling']
+  else if (/raised/i.test(rel)) [group,reverse] = ['Caregivers','Raised by this person']
+  const status = p.status
+  links[target].push({id,rel,group,status,out:true})
+  links[id].push({id:target,rel:reverse,status,group:({Parents:'Children',Children:'Parents',Caregivers:'Extended family'})[group] || group})
+}
+function add(parent,tag,cls='',text=''){
+  const el = document.createElement(tag)
+  el.className = cls
+  el.textContent = text
+  parent.append(el)
+  return el
+}
+function details(id){
+  const p = people[id]
+  return [[p.birth,p.death].filter(Boolean).join('–'),p.place].filter(Boolean).join(' · ')
+}
+function visit(id){
+  if(id!==current) trail.push(current)
+  current=id
+  extended=overview=false
+  render()
+  scrollTo(0,0)
+  $('family').querySelector('.selected').focus({preventScroll:true})
+}
+// A documented relative may still be reached through an uncertain ancestor.
+function tentative(id){
+  while(id!=='1'){
+    const edge=links[id].find(e=>!e.out)
+    if(edge.status==='lead') return true
+    id=edge.id
   }
-  const host=$('graphic');host.replaceChildren();
-  const wire=document.createElementNS('http://www.w3.org/2000/svg','svg');wire.setAttribute('id','lines');wire.setAttribute('class','wires');wire.setAttribute('aria-hidden','true');host.append(wire);
-  host.append(ancestorBox(root,'root',root==='1'?'You':'Branch through'));
-  [0,1].forEach(i=>{
-   const id=up(root,i), tag=root==='1'?(i?'B · Maternal':'A · Paternal'):(i?'B':'A'), side=i?'b':'a';
-   host.append(ancestorBox(id,'p'+side+' '+side,'Branch '+tag));
-   [0,1].forEach(j=>{const aid=up(id,j);
-    host.append(ancestorBox(aid,'g'+(i*2+j)+' '+side,'Parent of '+ref(id)))
-   })
-  });
-  const ex=ids.filter(k=>extra(k)&&chain(k).includes(root));
-  if(root==='1' && people.R1 && people.R1.to==='1' && people.R1.rel==='Partner'){
-   const row=make('div','row');row.style.cssText='justify-content:center;flex-wrap:wrap;margin-bottom:22px';
-   row.append(make('span','over','Partner'),btn(known('R1'),()=>openPerson('R1')),btn('View partner’s family',()=>{selectView('all');$('directory').querySelector('[data-key="R1"]')?.scrollIntoView({block:'center'})},'link'));L.append(row)
+  return false
+}
+function card(parent,{id,rel,status},selected=false){
+  const el=add(parent,'button','person '+(status||'')+(selected?' selected':''))
+  el.dataset.id=id
+  add(el,'strong','',people[id].name)
+  const info=add(el,'small','',[rel,details(id)].filter(Boolean).join(' · '))
+  if(status) add(info,'span','tag', ' · '+evidence[status])
+  if(status!=='lead' && tentative(id)) add(info,'span','tag lead',' · Possible link in path')
+  el.onclick=()=>visit(id)
+  return el
+}
+function family(){
+  const view=$('family')
+  view.replaceChildren()
+  const edges=links[current]
+  const by=group=>edges.filter(e=>e.group===group)
+  const shown=new Set()
+  const lines=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  lines.id='lines'
+  view.append(lines)
+  const connections=[]
+  function place(row,edge){
+    shown.add(edge)
+    connections.push([card(row,edge),edge])
   }
-  if(ex.length){
-   L.append(make('h3','','Partner, siblings and extended family'));const list=make('ul','list sublist');
-   for(const id of ex){const li=make('li');li.append(item(id));list.append(li)}L.append(list);
+  const parents=by('Parents'), partners=by('Partners'), kids=by('Children')
+  if(!mobile.matches && parents.length && parents.length<=3){
+    const row=add(view,'div','row')
+    parents.forEach(e=>place(row,e))
   }
-  const further=ids.filter(id=>direct(id)&&!host.querySelector('[data-person="'+id+'"]')&&chain(id).includes(root));
-  if(further.length)L.append(btn('See '+further.length+(further.length===1?' earlier entry':' earlier entries')+' in Everyone',()=>selectView('all'),'link'));
-  requestAnimationFrame(drawLinks)
- }else{
-  dir.append(make('p','sub','Read each line as a relationship to the person one level above. Blank links are labeled as open spaces.'),allList());
-  if(!ids.length)dir.append(make('p','note gap','Add a name or go to Ancestors to start with a grandparent.'))
- }
- const first=ids.find(id=>people[id].life==='deceased'||people[id].death);
- $('prompt').textContent=first?'Next clue for '+known(first)+' — look for a second record that names the same relatives in the same place.':'A useful starting point is one deceased relative, the town they lived in and the name of a spouse or child.';
-}
-const pd=$('personDlg'),pf=$('personForm'),field=n=>pf.elements.namedItem(n);
-function sourceLabel(){
- const state=field('status').value;
- field('source').required=state==='cited';field('source').setCustomValidity('');
-}
-function onLife(){field('death').disabled=field('life').value==='living'}
-field('life').onchange=onLife;field('status').onchange=sourceLabel;
-function openPerson(id){
- editId=id||('R'+book.next);
- const p=people[editId]||{},ex=extra(editId);
- pf.reset();$('removeConfirm').hidden=true;
- for(const elem of qa('input,select,textarea',pf)){elem.setCustomValidity('');elem.oninput=()=>elem.setCustomValidity('')}
- $('personTitle').textContent=ex?(id?'Edit relative':'Add a relative'):(editId==='1'?'About you':role(editId)+' · '+ref(editId));
- $('connection').textContent=ex?'Describe the relationship to one person on the tree. You can record further connections in the notes.':editId==='1'?'Use your full name, preferred name or initials.':relation(editId)+'. Add only what you know.';
- for(const l of qa('.additional'))l.hidden=!ex;
- for(const l of qa('.direct'))l.hidden=ex||editId==='1';
- field('rel').required=ex;field('to').required=ex;field('to').replaceChildren();
- if(ex){
-  const keys=[...new Set([...Array.from({length:15},(_,i)=>String(i+1)),...allKeys(),...chain(root),root,up(root),up(root,1),up(up(root)),up(up(root),1),up(up(root,1)),up(up(root,1),1)])];
-  const opts=keys.filter(k=>!chain(k).includes(editId)).sort((a,b)=>Number(!people[a])-Number(!people[b]));
-  for(const k of opts)field('to').add(new Option(ref(k)+' · '+known(k),k));
-  field('to').value=p.to||root;
- }
- for(const [k,v] of Object.entries(p)){if(field(k))field(k).value=v}
- field('status').querySelector('[value=lead]').disabled=editId==='1';
- $('evidenceLabel').textContent=editId==='1'?'Source of these details':'Evidence for this relationship';
- $('removePerson').hidden=!id||!people[id];sourceLabel();onLife();
- $('evidenceLinks')?.remove();const ed=evidence(p);ed.id='evidenceLinks';field('source').parentElement.after(ed);pd.showModal();pd.scrollTop=0;field('name').focus({preventScroll:true})
-}
-function invalid(el,msg){el.setCustomValidity(msg);el.reportValidity()}
-pf.onsubmit=e=>{
- e.preventDefault();const p=Object.fromEntries([...new FormData(pf)].map(([k,v])=>[k,v.trim()]));
- if(!p.name)return invalid(field('name'),'Enter a name, family nickname or initials.');
- if(extra(editId)){if(!p.rel)return invalid(field('rel'),'Enter the relationship.');delete p.parentType}
- else {delete p.rel;delete p.to;if(editId==='1')delete p.parentType}
- if(p.status==='cited'&&!p.source)return invalid(field('source'),'Name the record and the fact or relationship it supports.');
- if(p.death&&p.life==='')p.life='deceased';
- if(/^\d{4}$/.test(p.birth)&&/^\d{4}$/.test(p.death)&&Number(p.birth)>Number(p.death))return invalid(field('death'),'Check the years. The death year precedes the birth year.');
- if(extra(editId)&&!people[editId])book.next++;
- people[editId]=p;pd.close();changed();
-};
-for(const b of qa('.close'))b.onclick=()=>b.closest('dialog').close();
-$('removePerson').onclick=()=>{
- const blocked=extra(editId)&&accessible().some(k=>people[k].to===editId);
- $('removeConfirm').hidden=false;$('confirmClear').hidden=blocked;
- $('removeText').textContent=blocked?'Another person is linked to this entry. Edit their connection before clearing it.':'Clear the details for '+known(editId)+'? Other relatives will keep their places on the tree.';
- $('removeConfirm').scrollIntoView({block:'nearest'});$('abortClear').focus()
-};
-$('abortClear').onclick=()=>{$('removeConfirm').hidden=true;$('removePerson').focus()};
-$('confirmClear').onclick=()=>{delete people[editId];pd.close();changed()};
-function evidence(p){
- const d=make('div','note');d.style.margin='9px 0';d.style.overflowWrap='anywhere';
- for(const str of (p.source||'').split(' · ')){
- const v=book.sources[str.slice(1,-1)];
- if(!v||!str.startsWith('[')){d.append(make('div','',str));continue}
- const a=make(v[1]?'a':'span','',v[0]);a.style.display='block';a.style.marginTop='5px';
- if(v[1]){a.href=v[1];a.target='_blank';a.rel='noreferrer'}d.append(a)}
- return d
-}
-function renderSources(){
- const a=$('depth'),b=$('places'),l=$('ledger'),ids=accessible();
- a.replaceChildren(make('h3','','How far back?'));
- b.replaceChildren(make('h3','','Birthplaces on this tree'));
- const ancestorIDs=ids.filter(k=>direct(k)&&k!=='1'&&!viaLead(k));
- const connected=ancestorIDs.filter(k=>chain(k).slice(1).every(v=>people[v]));
- const cited=connected.filter(k=>chain(k).slice(1).every(v=>people[v].status==='cited'&&people[v].source));
- function furthest(keys,title,empty){
-  const p=make('p');p.append(make('b','',title+' '));
-  if(keys.length){
-   const m=Math.max(...keys.map(numberGen)),f=keys.filter(k=>numberGen(k)===m);
-   p.append(document.createTextNode(m+(m===1?' generation':' generations')+' before you. '+f.map(known).join(' · ')));
-  }else p.append(document.createTextNode(empty));
-  a.append(p)
- }
- furthest(connected,'Named line.','No complete parent link entered yet.');
- furthest(ids.filter(id=>direct(id)&&id!=='1'&&chain(id).every(k=>people[k])),'Including possible matches.','');
- a.append(make('p','note','This counts filled parent positions back from you, including adoptive or other parent roles. The starting position can stay unnamed. The first count excludes possible matches. A citation still needs review.'));
- const born=ancestorIDs.filter(id=>people[id].place).sort((a,b)=>numberGen(b)-numberGen(a));
- if(!born.length)b.append(make('p','noinfo','No ancestral birthplace entered yet.'),make('p','note','Enter a birthplace in the Ancestors view. Save the town, region and country as the record gives them, even if a border has since changed.'));
- for(const k of born){
-  const p=people[k],r=make('div','entry');r.append(make('b','',p.place),make('p','note',[known(k),p.birth,connected.includes(k)?names[p.status]:'Missing link in branch'].filter(Boolean).join(' · ')));b.append(r)
- }
- if(born.length)b.append(make('p','note','Birthplaces shown here come from direct parent positions. See the entries below for additional family, migration notes and possible matches.'));
- l.replaceChildren(make('h3','','Family accounts and records'));
- if(!ids.length)l.append(make('p','sub gap','No family entries yet. Open a box on the tree to add a name, place and source.'),btn('Go to the tree',()=>setActive('pedigree')));
- for(const id of ids){
-  const p=people[id],r=make('article','entry'),h=make('div','between'),label=make('div','row');
-  label.append(make('h3','',ref(id)+' · '+known(id)),make('span','tag '+(viaLead(id)?'lead':''),names[p.status]));h.append(label,btn('Edit entry',()=>openPerson(id),'link'));r.append(h);
-  r.append(make('p','sub',[relation(id),life(p)].filter(Boolean).join(' · ')));
-  for(const [key,title] of [['alias','Other names'],['moves','Places and moves'],['source','Source'],['notes','Notes']]){
-   if(!p[key])continue;
-   if(key==='source'){r.append(evidence(p));continue}
-   const para=make('p','src');para.append(make('b','',title+'  ·  '),document.createTextNode(p[key]));r.append(para);
+  const row=add(view,'div','row')
+  const focus=card(row,{id:current,rel:'In focus'},true)
+  focus.onclick=()=>{overview=true;render()}
+  focus.title='Locate in whole tree'
+  if(!mobile.matches && partners.length===1) place(row,partners[0])
+  if(!mobile.matches && kids.length && kids.length<=3){
+    const bottom=add(view,'div','row')
+    kids.forEach(e=>place(bottom,e))
   }
-  if(viaLead(id))r.append(make('p','note','The path to this person includes a possible match. It does not count toward the depth of the tree.'));
-  else if(direct(id)&&id!=='1'&&!connected.includes(id))r.append(make('p','note','One or more names are missing between you and this person.'));
-  if(!p.source)r.append(make('p','note','No source entered.'));
-  l.append(r);
- }
+  const extra=edges.filter(e=>!shown.has(e))
+  if(extra.length && !mobile.matches && edges.length>extra.length){
+    const toggle=add(view,'button','',extended?'− Show fewer relatives':'+ Show '+extra.length+' more relative'+(extra.length===1?'':'s'))
+    toggle.id='more'
+    toggle.setAttribute('aria-expanded',extended)
+    toggle.onclick=()=>{extended=!extended;family();$('more').focus({preventScroll:true})}
+    if(!extended) extra.length=0
+  }
+  for(const group of ['Parents','Partners','Children','Siblings','Caregivers','Extended family']){
+    const items=extra.filter(e=>e.group===group)
+    if(!items.length) continue
+    const list=add(view,'div','group')
+    add(list,'h2','',group)
+    items.forEach(e=>card(list,e))
+  }
+  function point(el){
+    const r=el.getBoundingClientRect(), v=view.getBoundingClientRect()
+    return [r.left-v.left+r.width/2,r.top-v.top+r.height/2]
+  }
+  const [x,y]=point(focus)
+  for(const [el,e] of connections){
+    const [a,b]=point(el)
+    const path=document.createElementNS(lines.namespaceURI,'path')
+    const mid=e.group==='Parents'?row.offsetTop-29:row.offsetTop+row.offsetHeight+29
+    path.setAttribute('d',e.group==='Partners'?'M'+x+' '+y+'H'+a:'M'+x+' '+y+'V'+mid+'H'+a+'V'+b)
+    path.setAttribute('stroke',getComputedStyle(el).getPropertyValue('--ink'))
+    path.setAttribute('stroke-dasharray',({memory:'3 5',lead:'9 5'})[e.status]||'none')
+    path.setAttribute('stroke-width',3)
+    path.setAttribute('fill','none')
+    lines.append(path)
+  }
 }
-function ancestryIcon(){
- const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 220 64');s.setAttribute('aria-hidden','true');s.setAttribute('class','helix');
- for(let i=0;i<23;i++){
-  const x=i*9+9,y=22*Math.cos(i*Math.PI/7);
-  const ln=document.createElementNS(s.namespaceURI,'path');
-  ln.setAttribute('d','M'+x+' '+(32-y)+' L'+x+' '+(32+y));ln.setAttribute('stroke','#a4b9a8');ln.setAttribute('stroke-width',2.8);ln.setAttribute('stroke-linecap','round');s.append(ln);
-  [1,-1].forEach(dir=>{
-   const pt=document.createElementNS(s.namespaceURI,'circle');pt.setAttribute('cx',x);pt.setAttribute('cy',32+dir*y);pt.setAttribute('r',3.5);pt.setAttribute('fill',dir===1?'#286954':'#a86639');s.append(pt)
-  })
- }
- return s;
+const map=$('map'), canvas=$('canvas')
+let zoom=1
+function center(el){
+  const r=el.getBoundingClientRect(), v=map.getBoundingClientRect()
+  map.scrollBy(r.left+r.width/2-v.left-v.width/2,r.top+r.height/2-v.top-v.height/2)
 }
-const df=$('dnaForm'),dlg=$('dnaDlg');
-const pct=n=>String(Math.round(n*1000)/1000)+'%';
-const colors=['#286956','#94592e','#7f536b','#3e7288','#a08131','#5e6a45'];
-function renderReport(){
- const el=$('report'),d=book.dna;
- el.replaceChildren();
- if(!d.rows.length){
-  el.append(make('h3','','No test summary entered'),ancestryIcon(),make('p','','If you already have a report, add its region labels and percentages to see them here. No test is needed to research family history.'))
- }else{
-  el.append(make('div','over','From your test summary'),make('h3','',[d.provider,d.date].filter(Boolean).join(' · ')));
-  const fig=make('figure');fig.setAttribute('aria-label','Reported percentages by region on a scale from 0 to 100 percent');
-  [...d.rows].sort((a,b)=>b.value-a.value).forEach((o,i)=>{
-   const row=make('div','region'),bar=make('div','chartbar'),piece=make('div'),r=make('div','between');
-   r.append(make('span','',o.name),make('b','',pct(o.value)));piece.style.backgroundColor=colors[i%colors.length];piece.style.width=o.value+'%';bar.append(piece);bar.setAttribute('aria-hidden','true');row.append(r,bar);if(o.range)row.append(make('p','fine','Reported range · '+o.range));fig.append(row)
-  });el.append(fig);
-  const sum=d.rows.reduce((a,r)=>a+r.value,0);
-  el.append(make('p','note','Total entered · '+pct(sum)+'. '+(sum<99.9999?'Only the entered regions are shown. ':'')+'These percentages come from the report you entered. The tree does not calculate them.'));
- }
- el.append(btn(d.rows.length?'Edit test summary':'Add a test summary',openDNA,'primary'))
+function tree(anchor=current){
+  canvas.replaceChildren()
+  function branch(parent,edge){
+    const {id,status}=edge
+    const wrap=add(parent,'div','branch '+(status||''))
+    const node=add(wrap,'div','node')
+    card(node,edge,id===current)
+    const next=links[id].filter(e=>e.out)
+    if(!next.length) return
+    const closed=folded.has(id)
+    const toggle=add(node,'button','',closed?'+':'−')
+    toggle.setAttribute('aria-label',(closed?'Expand ':'Collapse ')+people[id].name)
+    toggle.setAttribute('aria-expanded',!closed)
+    toggle.onclick=()=>{
+      if(closed) folded.delete(id)
+      else folded.add(id)
+      tree(id)
+    }
+    if(!closed){
+      const children=add(wrap,'div','children')
+      next.forEach(e=>branch(children,e))
+    }
+  }
+  branch(canvas,{id:'1',rel:'Starting person'})
+  center(canvas.querySelector('[data-id="'+anchor+'"]'))
 }
-function dnaInput(t,cls,v,kind='text'){
- const lab=make('label','',t),input=make('input',cls);input.type=kind;input.value=v??'';
- if(kind==='number'){input.min='0';input.max='100';input.step='0.001';input.inputMode='decimal'}else input.maxLength=140;
- lab.append(input);return lab
+function reveal(){
+  let id=current
+  while(id!=='1'){
+    id=links[id].find(e=>!e.out).id
+    folded.delete(id)
+  }
+  zoom=1
+  canvas.style.zoom=zoom
+  tree()
 }
-function rowRegion(row={}){
- const container=make('div','dnaRow'),name=dnaInput('Region','regionName',row.name),value=dnaInput('Share %','share',row.value,'number'),range=dnaInput('Range, if given','range',row.range),
- del=btn('×',()=>{container.remove();sumRows()},'square');
- del.setAttribute('aria-label','Remove this region');container.append(name,value,range,del);$('dnaRows').append(container);
+function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
+  const ratio=value/zoom
+  const left=(map.scrollLeft+x)*ratio-x, top=(map.scrollTop+y)*ratio-y
+  canvas.style.zoom=zoom=value
+  map.scrollTo(left,top)
 }
-function sumRows(){
- const sum=qa('.share',df).reduce((n,el)=>n+(Number(el.value)||0),0);$('total').textContent='Total '+pct(sum);
- $('dnaError').textContent=sum>100.000001?'Shares add to more than 100%. Check for overlapping categories or rounding.':'';
- return sum
+$('plus').onclick=()=>scale(Math.min(2,zoom*1.4))
+$('minus').onclick=()=>scale(Math.max(.02,zoom/1.4))
+$('fit').onclick=()=>{
+  canvas.style.zoom=zoom=1
+  scale(Math.min(1,map.clientWidth/canvas.offsetWidth,map.clientHeight/canvas.offsetHeight),0,0)
 }
-function openDNA(){
- df.reset();$('dnaRows').replaceChildren();
- df.elements.provider.value=book.dna.provider;df.elements.date.value=book.dna.date;
- if(book.dna.rows.length)book.dna.rows.forEach(rowRegion);else rowRegion();
- sumRows();dlg.showModal();dlg.scrollTop=0
+$('center').onclick=reveal
+$('expand').onclick=()=>{folded.clear();reveal()}
+
+const pointers=new Map()
+let moved=false
+function gesture(){
+  const [a,b]=pointers.values()
+  return b?[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]:[a.clientX,a.clientY,0]
 }
-$('addRegion').onclick=()=>{rowRegion();qa('.regionName',df).at(-1).focus()};
-df.oninput=sumRows;
-df.onsubmit=e=>{
- e.preventDefault();
- const fail=msg=>$('dnaError').textContent=msg;
- if(sumRows()>100.000001)return;
- const d={provider:df.elements.provider.value.trim(),date:df.elements.date.value.trim(),rows:[]};
- for(const el of qa('.dnaRow',df)){
-  const v=el.querySelector('.share').value,n=el.querySelector('.regionName').value.trim(),r=el.querySelector('.range').value.trim();
-  if(!n&&!v&&!r)continue;
-  if(!n||!v)return fail('Enter a name and percentage for each region, or remove its row.');
-  if(d.rows.some(row=>row.name.toLowerCase()===n.toLowerCase()))return fail('A region appears twice. Check the labels.');
-  d.rows.push({name:n,value:Number(v),range:r});
- }
- if(d.rows.length&&!d.provider)return fail('Add the provider so the estimates have a source.');
- if(!d.rows.length&&(d.provider||d.date))return fail('Add a region or clear all fields to remove the report.');
- book.dna=d;dlg.close();changed()
-};
-function refresh(){renderTree();renderSources();renderReport()}
-$('saveBtn').onclick=()=>{
- const copy=original.cloneNode(true);
- copy.querySelector('#archive').textContent=JSON.stringify(book).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
- const html='<!doctype html>\n'+copy.outerHTML;
- const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=make('a');
- a.href=url;a.download='family-tree-'+new Date().toISOString().slice(0,10)+'.html';
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- dirty=false;$('feedback').textContent='Download requested. Check that the new file was saved before closing this tab.'
-};
-$('printBtn').onclick=()=>window.print();
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
-new ResizeObserver(drawLinks).observe($('graphic'));
-window.addEventListener('resize',drawLinks);window.addEventListener('beforeprint',drawLinks);window.addEventListener('afterprint',drawLinks);
-openPerson=function(id){if(!id||!people[id])return;selectView('whole','1');requestAnimationFrame(()=>{focusMap(id);$('viewport').scrollIntoView({block:'center'})})};
-changed=function(){};renderSources=function(){};renderReport=function(){};
-refresh();
+map.onpointerdown=e=>{
+  if(!pointers.size) moved=false
+  pointers.set(e.pointerId,e)
+  e.target.setPointerCapture(e.pointerId)
+}
+map.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return
+  const [x,y,d]=gesture()
+  pointers.set(e.pointerId,e)
+  const [u,v,r]=gesture()
+  const rect=map.getBoundingClientRect()
+  if(d) scale(Math.max(.02,Math.min(2,zoom*r/d)),x-rect.left,y-rect.top)
+  if(d||Math.abs(x-u)+Math.abs(y-v)>2) moved=true
+  map.scrollBy(x-u,y-v)
+}
+map.onpointerup=map.onpointercancel=e=>pointers.delete(e.pointerId)
+map.addEventListener('click',e=>{if(moved && e.detail)e.stopPropagation()},true)
+
+const query=$('query'), results=$('results')
+function search(){
+  const term=query.value.trim().toLowerCase()
+  results.replaceChildren()
+  results.hidden=false
+  for(const id of ids.filter(i=>people[i].name.toLowerCase().includes(term)).sort((a,b)=>people[a].name.localeCompare(people[b].name))){
+    const item=add(results,'button','',people[id].name)
+    const ref=links[id].find(e=>!e.out)
+    add(item,'small','',details(id)||(ref?people[id].rel||people[id].parentType:'Starting person')+(ref?' · '+people[ref.id].name:''))
+    item.onclick=()=>{query.value='';results.hidden=true;visit(id)}
+  }
+  if(!results.childElementCount)add(results,'p','','No matching names')
+}
+query.oninput=query.onfocus=search
+query.onkeydown=e=>{
+  if(e.key==='Enter'&&!results.hidden)results.querySelector('button')?.click()
+  if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus()}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')results.hidden=true})
+for(const type of ['click','focusin'])document.addEventListener(type,e=>{
+  if(!e.target.closest('.search'))results.hidden=true
+})
+function render(){
+  $('local').setAttribute('aria-pressed',!overview)
+  $('whole').setAttribute('aria-pressed',overview)
+  $('back').disabled=!trail.length&&!overview
+  $('family').hidden=overview
+  $('overview').hidden=!overview
+  if(overview)reveal()
+  else family()
+}
+$('back').onclick=()=>{
+  if(!overview)current=trail.pop()
+  overview=extended=false
+  render()
+}
+$('local').onclick=()=>{overview=false;render()}
+$('whole').onclick=()=>{overview=true;render()}
+window.onresize=()=>{if(!overview)family()}
+render()
 </script>
-</body>
 </html>
