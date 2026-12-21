@@ -29,7 +29,7 @@ nav{background:var(--paper);display:grid;grid-template-columns:1fr auto 1fr}
 .switch{display:flex}
 .switch button{min-width:145px;border-radius:10px 0 0 10px}
 .switch button+button{border-radius:0 10px 10px 0}
-[aria-pressed=true],.selected,.selected:hover{background:var(--green);color:white}
+button[aria-pressed=true],.selected,.selected:hover{background:var(--green);color:white}
 main{min-height:calc(100dvh - 235px)}
 #family{padding:36px 4vw;max-width:1150px;margin:auto;text-align:center;position:relative}
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -54,20 +54,14 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 .legend{font-size:14px;flex-wrap:wrap;justify-content:center}
 .legend span:before{content:'';display:inline-block;width:32px;border-top:4px var(--style) var(--ink);margin-right:8px;vertical-align:middle}
 .tools{justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
-#map{height:calc(100dvh - 228px);min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
-#canvas{display:flex;align-items:center;min-width:100%;min-height:100%;width:max-content;padding:36px}
-.branch,.node{display:flex;align-items:center;position:relative}
-.branch{padding:7px 0}
-.node{width:286px;gap:6px}
-.node .person{width:228px;min-height:94px}
-.node strong{font-size:20px}
-.children{margin-left:44px;position:relative}
-.children>.branch:before{content:'';position:absolute;left:-22px;width:22px;height:100%;border-left:2px solid #82977e}
-.children>.branch:first-child:before{height:50%;bottom:0}
-.children>.branch:last-child:before{height:50%;top:0}
-.children>.branch:only-child:before{display:none}
-.children>.branch:after,.children:before{content:'';position:absolute;left:-22px;width:22px;border-top:3px var(--style) var(--ink);top:50%}
-.children:before{left:-44px;border-top:2px solid #82977e}
+#map{height:calc(100dvh - 274px);min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
+#canvas{display:block;background:#faf8f1;max-width:none}
+#canvas g:hover rect,#canvas g:focus rect{stroke:#bd7528;stroke-width:5}
+#map{border:1px solid #b9cabc;border-radius:12px;background:#faf8f1;overscroll-behavior:contain}
+#map:active{cursor:grabbing}
+#pct{min-width:48px;text-align:center}
+#readout{text-align:center;padding:6px;font-size:14px}
+#readout button{padding:4px 12px;min-height:36px}
 [hidden]{display:none!important}
 @media(max-width:760px){
  header{flex-direction:column;gap:12px;padding:12px}
@@ -83,7 +77,7 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
  .group .person{padding:12px;gap:6px}
  .group small{max-width:39%;font-size:13px}
  .group strong{font-size:19px}
- #map{height:calc(100dvh - 256px)}
+ #map{height:calc(100dvh - 302px)}
  .tools button{padding:8px 10px}
  .legend{gap:10px;font-size:12px}
  .legend span:before{width:16px}
@@ -97,20 +91,21 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 <main>
 <section id="family" aria-label="Family"></section>
 <section id="overview" hidden>
-<div class="tools"><button id="expand">Expand all</button><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
-<div id="map" tabindex="0" aria-label="Connected tree"><div id="canvas"></div></div>
+<div class="tools"><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><span id="pct"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button></div><div id="readout" aria-live="polite"></div>
+<div id="map" tabindex="0" aria-label="Connected tree"><svg id="canvas" aria-label="The Lanning family tree"></svg></div>
 </section>
 </main>
 <footer><div class="legend"><span class="cited">Record</span><span class="memory">Family account</span><span class="lead">Possible match</span></div></footer>
 <script type="application/json" id="archive">{"version": 1, "placements": {"R1": ["1", "Partner"], "R2": ["R1", "Sister"], "R3": ["R1", "Mother"], "R4": ["R1", "Father"], "R5": ["R4", "Child"], "R6": ["R4", "Child"], "R7": ["1", "Sibling"], "R8": ["1", "Sibling"], "R9": ["1", "Sibling"], "R10": ["1", "Sibling"], "R11": ["2", "Sibling"], "R12": ["2", "Sibling"], "R13": ["2", "Sibling"], "R14": ["2", "Sibling"], "R15": ["3", "Sibling"], "R16": ["3", "Sibling"], "R17": ["14", "Son"], "R18": ["4", "Sibling"], "R19": ["4", "Sibling"], "R20": ["4", "Spouse"], "R21": ["7", "Brother"], "R22": ["7", "Sister"], "R23": ["R22", "Husband"], "R24": ["15", "Husband"], "R25": ["14", "Later spouse"], "R26": ["14", "Sister"], "R27": ["R26", "Husband"], "R28": ["14", "Brother"], "R29": ["14", "Sister"], "R30": ["14", "Sister"], "R31": ["15", "Aunt who raised"], "R32": ["15", "Uncle who raised"], "R33": ["15", "Cousin described as sister"], "R34": ["15", "Cousin described as sister"], "R35": ["R24", "Earlier spouse"], "R36": ["R24", "Daughter"], "R37": ["R24", "Daughter"], "R38": ["R36", "Spouse"], "R39": ["R37", "Spouse"], "R40": ["R24", "Sister"], "R41": ["R24", "Brother"], "R42": ["R24", "Parent"], "R43": ["R24", "Parent"], "R44": ["30", "Brother"], "R45": ["R44", "Wife"], "R46": ["63", "Later husband"], "R47": ["6", "Mother"], "R48": ["R23", "Brother"], "R49": ["R48", "Father"], "R50": ["R48", "Mother"], "R51": ["R50", "Parent"], "R52": ["R50", "Parent"], "R53": ["61", "Possible father"], "R54": ["29", "Half-brother"], "R55": ["29", "Brother"], "R56": ["29", "Brother"], "R57": ["29", "Sister"], "R58": ["29", "Brother"], "R59": ["29", "Brother"], "R60": ["29", "Sister"], "R61": ["31", "Brother"], "R62": ["R44", "Daughter"], "R63": ["R44", "Daughter"], "R64": ["R44", "Likely son"], "R65": ["28", "Brother"], "R66": ["28", "Brother"], "R67": ["28", "Brother"], "R68": ["28", "Sister"], "R69": ["28", "Brother"], "R70": ["28", "Brother"], "R71": ["28", "Brother"], "R72": ["R65", "Wife"], "R73": ["R66", "Likely wife"], "R74": ["R67", "Possible wife"], "R75": ["6", "Father"], "R76": ["R75", "Later spouse"], "R77": ["15", "Brother"], "R78": ["30", "Sister"], "R79": ["30", "Sister"], "R80": ["30", "Brother"], "R81": ["R46", "Son"], "R82": ["30", "Brother"], "R83": ["30", "Sister"], "R84": ["30", "Sister"], "R85": ["R75", "Likely father"], "R86": ["R75", "Likely mother"]}, "people": {"1": {"name": "Jeremy Matthew Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": ""}, "2": {"name": "Theodore Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "3": {"name": "Kristin Butterfield", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "4": {"name": "Richard A. Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1942", "place": "Raymond, WA", "death": "2024", "life": "deceased", "parentType": "Parent"}, "5": {"name": "Sheila Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "6": {"name": "Thomas Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "7": {"name": "Kathleen Everel Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1945", "place": "Washington", "death": "2024", "life": "deceased", "parentType": "Parent"}, "10": {"name": "Otis Herbert Brown", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1921", "place": "Missouri", "death": "1989", "life": "deceased", "parentType": "Parent"}, "11": {"name": "Jeanne DuBois", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "20": {"name": "Otis Herbert Brown Sr.", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "21": {"name": "Lulu Armeda Aldridge", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "14": {"name": "Everett Russell Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1920", "place": "Loomis, WA", "death": "2014", "life": "deceased", "parentType": "Parent"}, "15": {"name": "Dolly Mae Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1922", "place": "Nighthawk, WA", "death": "2012", "life": "deceased", "parentType": "Parent"}, "28": {"name": "C. Russell Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1893", "place": "Montana", "death": "1986", "life": "deceased", "parentType": "Parent"}, "29": {"name": "Julia C. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1895", "place": "Tennessee", "death": "1975", "life": "deceased", "parentType": "Parent"}, "30": {"name": "Charles Cecil Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1890", "place": "Forks Road, Ontario", "death": "1959", "life": "deceased", "parentType": "Parent"}, "31": {"name": "Sadie McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1894", "place": "Tacoma, WA", "death": "1927", "life": "deceased", "parentType": "Parent"}, "57": {"name": "Mary Williams Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1873", "place": "", "death": "1960", "life": "deceased", "parentType": "Parent"}, "58": {"name": "Andrew Donald Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1854", "place": "Carter County, TN", "death": "1916", "life": "deceased", "parentType": "Parent"}, "59": {"name": "Florence E. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1861", "place": "Mountain City, TN", "death": "1931", "life": "deceased", "parentType": "Parent"}, "60": {"name": "Thomas Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "61": {"name": "Mary E. Sider", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "62": {"name": "Timothy V. McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1848", "place": "Nova Scotia", "death": "1929", "life": "deceased", "parentType": "Parent"}, "63": {"name": "Eliza Ann Mullin", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1864", "place": "Quebec, Canada", "death": "1946", "life": "deceased", "parentType": "Parent"}, "115": {"name": "Anna Pettijohn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "116": {"name": "Andrew Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "117": {"name": "Jennie Morton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "124": {"name": "Timothy McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "125": {"name": "Sarah Ann McKeen", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "126": {"name": "Archie Mullin", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "127": {"name": "Sarah Strong", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "R1": {"name": "Taylor Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Partner"}, "R2": {"name": "Maeghan Renae Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "2005", "life": "deceased", "to": "R1", "rel": "Sister"}, "R3": {"name": "Katey Lanning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R1", "rel": "Mother"}, "R4": {"name": "Edward Kennedy", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R1", "rel": "Father"}, "R5": {"name": "Tyler McGeorge", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R4", "rel": "Child"}, "R6": {"name": "Savannah Fox", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "R4", "rel": "Child"}, "R7": {"name": "Benjamin Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R8": {"name": "Theodore Pearson Jr.", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R9": {"name": "Casey Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R10": {"name": "Madison Mitchell", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "1", "rel": "Sibling"}, "R11": {"name": "Joline Turner", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "2", "rel": "Sibling"}, "R12": {"name": "LeAnn Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "2", "rel": "Sibling"}, "R13": {"name": "Richard Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "2", "rel": "Sibling"}, "R14": {"name": "Calvin Dean Pearson", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1973", "place": "", "death": "1991", "life": "deceased", "to": "2", "rel": "Sibling"}, "R15": {"name": "TC Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "3", "rel": "Sibling"}, "R16": {"name": "Connie M. Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "3", "rel": "Sibling"}, "R17": {"name": "Ethan Akers", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "", "place": "", "death": "", "life": "", "to": "14", "rel": "Son"}, "R18": {"name": "Bonnie Jones", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "4", "rel": "Sibling"}, "R19": {"name": "Suse Hardy", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "4", "rel": "Sibling"}, "R20": {"name": "Leila Smith", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "4", "rel": "Spouse"}, "R21": {"name": "Gerald Stuart Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1942", "place": "Washington", "death": "1997", "life": "deceased", "to": "7", "rel": "Brother"}, "R22": {"name": "Julie Ann McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "7", "rel": "Sister"}, "R23": {"name": "Philip McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R22", "rel": "Husband"}, "R24": {"name": "Warren Franklin Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1921", "place": "Withrow, WA", "death": "2012", "life": "deceased", "to": "15", "rel": "Husband"}, "R25": {"name": "Audrey I. Carey", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "14", "rel": "Later spouse"}, "R26": {"name": "Helen Bennett", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "14", "rel": "Sister"}, "R27": {"name": "David Bennett", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R26", "rel": "Husband"}, "R28": {"name": "Clifford B. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1923", "place": "", "death": "1938", "life": "deceased", "to": "14", "rel": "Brother"}, "R29": {"name": "Mary Fritts", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1918", "place": "", "death": "2006", "life": "deceased", "to": "14", "rel": "Sister"}, "R30": {"name": "Evelyn Berger", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1921", "place": "", "death": "2007", "life": "deceased", "to": "14", "rel": "Sister"}, "R31": {"name": "Hazel L. Oaks", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1906", "place": "Washington", "death": "1984", "life": "deceased", "to": "15", "rel": "Aunt who raised"}, "R32": {"name": "Harold F. Oaks", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1895", "place": "", "death": "1967", "life": "deceased", "to": "15", "rel": "Uncle who raised"}, "R33": {"name": "Amber Lockett", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "15", "rel": "Cousin described as sister"}, "R34": {"name": "Carolyn Clayton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "15", "rel": "Cousin described as sister"}, "R35": {"name": "Margaret Rairdan", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Earlier spouse"}, "R36": {"name": "Beverly Boxleitner", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Daughter"}, "R37": {"name": "Verita Rowton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Daughter"}, "R38": {"name": "Dick Boxleitner", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R36", "rel": "Spouse"}, "R39": {"name": "Dale Rowton", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R37", "rel": "Spouse"}, "R40": {"name": "Donna Harvey", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Sister"}, "R41": {"name": "Dean Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R24", "rel": "Brother"}, "R42": {"name": "Winifred Brazle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1896", "place": "", "death": "1970", "life": "deceased", "to": "R24", "rel": "Parent"}, "R43": {"name": "Ella Love", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1903", "place": "", "death": "1993", "life": "deceased", "to": "R24", "rel": "Parent"}, "R44": {"name": "John B. Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1884", "place": "Forks Road, Ontario", "death": "1946", "life": "deceased", "to": "30", "rel": "Brother"}, "R45": {"name": "Ethel F. Pursley", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R44", "rel": "Wife"}, "R46": {"name": "Harry W. Harris", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1860", "place": "Canada", "death": "1934", "life": "deceased", "to": "63", "rel": "Later husband"}, "R47": {"name": "Blanche Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "c. 1915", "place": "Everett, WA", "death": "", "life": "", "to": "6", "rel": "Mother"}, "R48": {"name": "Wayne Oscar McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1950", "place": "The Dalles, OR", "death": "2023", "life": "deceased", "to": "R23", "rel": "Brother"}, "R49": {"name": "Wilber Fred McCorkle", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R48", "rel": "Father"}, "R50": {"name": "Leta Velma Baker", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1922", "place": "Dufur, OR", "death": "2016", "life": "deceased", "to": "R48", "rel": "Mother"}, "R51": {"name": "Sidney Baker", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R50", "rel": "Parent"}, "R52": {"name": "Velma Baker", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "R50", "rel": "Parent"}, "R53": {"name": "Adam Sider", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "to": "61", "rel": "Possible father"}, "R54": {"name": "James Hugh Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1882", "place": "Tennessee", "death": "1956", "life": "deceased", "to": "29", "rel": "Half-brother"}, "R55": {"name": "Harry Morton Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1889", "place": "Tennessee", "death": "1959", "life": "deceased", "to": "29", "rel": "Brother"}, "R56": {"name": "John H. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1890", "place": "Tennessee", "death": "1960", "life": "deceased", "to": "29", "rel": "Brother"}, "R57": {"name": "Jennie F. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1893", "place": "Tennessee", "death": "", "life": "", "to": "29", "rel": "Sister"}, "R58": {"name": "Eugene H. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1898", "place": "Tennessee", "death": "", "life": "", "to": "29", "rel": "Brother"}, "R59": {"name": "Herbert C. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1903", "place": "Tennessee", "death": "", "life": "", "to": "29", "rel": "Brother"}, "R60": {"name": "Thelma R. Cook", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1906", "place": "Washington", "death": "1981", "life": "deceased", "to": "29", "rel": "Sister"}, "R61": {"name": "Archie T. McLean", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1886", "place": "Butte, MT", "death": "1957", "life": "deceased", "to": "31", "rel": "Brother"}, "R62": {"name": "Marion E. Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1912", "place": "", "death": "", "life": "", "to": "R44", "rel": "Daughter"}, "R63": {"name": "Julia E. Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1917", "place": "", "death": "", "life": "", "to": "R44", "rel": "Daughter"}, "R64": {"name": "John Douglas Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "c. 1914–15", "place": "", "death": "1994", "life": "deceased", "to": "R44", "rel": "Likely son"}, "56": {"name": "Edward James Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1865", "place": "Barre, VT", "death": "1956", "life": "deceased", "parentType": "Parent"}, "112": {"name": "James Fisher Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "113": {"name": "Prusia Hill", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "114": {"name": "Eusebius Jasper Williams", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "R65": {"name": "Leon Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1896", "place": "Montana", "death": "1976", "life": "deceased", "to": "28", "rel": "Brother"}, "R66": {"name": "Warren J. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1897", "place": "Montana", "death": "1987", "life": "deceased", "to": "28", "rel": "Brother"}, "R67": {"name": "Cecil Hill Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1899", "place": "North Dakota", "death": "1992", "life": "deceased", "to": "28", "rel": "Brother"}, "R68": {"name": "Anna Lenora Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1901", "place": "Washington", "death": "1992", "life": "deceased", "to": "28", "rel": "Sister"}, "R69": {"name": "Clay A. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "c. 1905", "place": "Washington", "death": "", "life": "", "to": "28", "rel": "Brother"}, "R70": {"name": "Lester T. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1908", "place": "Washington", "death": "", "life": "", "to": "28", "rel": "Brother"}, "R71": {"name": "Stuart W. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1914", "place": "", "death": "1993", "life": "deceased", "to": "28", "rel": "Brother"}, "R72": {"name": "Lela Woods", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1902", "place": "", "death": "1994", "life": "deceased", "to": "R65", "rel": "Wife"}, "R73": {"name": "Dorothy E. Woods", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "1895", "place": "", "death": "1983", "life": "deceased", "to": "R66", "rel": "Likely wife"}, "R74": {"name": "Annie I. Holmes", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "1908", "place": "", "death": "1999", "life": "deceased", "to": "R67", "rel": "Possible wife"}, "R75": {"name": "Charles Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "memory", "birth": "1907", "place": "Virginia, MN", "death": "1957", "life": "deceased", "to": "6", "rel": "Father"}, "R76": {"name": "Dorothy L. Flynn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1909", "place": "Silver City, IA", "death": "1960", "life": "deceased", "to": "R75", "rel": "Later spouse"}, "R77": {"name": "Charles Clifford Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1919", "place": "", "death": "2003", "life": "deceased", "to": "15", "rel": "Brother"}, "R78": {"name": "Mary Olive Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1893", "place": "Canada", "death": "1916", "life": "deceased", "to": "30", "rel": "Sister"}, "R79": {"name": "Ina Genevieve Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1888", "place": "Canada", "death": "1969", "life": "deceased", "to": "30", "rel": "Sister"}, "R80": {"name": "James Hartford Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1886", "place": "Forks Road, Ontario", "death": "1962", "life": "deceased", "to": "30", "rel": "Brother"}, "R81": {"name": "Harry C. Harris", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1890", "place": "Montana", "death": "", "life": "", "to": "R46", "rel": "Son"}, "118": {"name": "Reuben Fritts", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "119": {"name": "Keziah Cress", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "", "place": "", "death": "", "life": "", "parentType": "Parent"}, "R82": {"name": "Joseph Oren Silverthorn", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "1875", "place": "Forks Road, Ontario", "death": "1948", "life": "deceased", "to": "30", "rel": "Brother"}, "R83": {"name": "Villa Fess", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "30", "rel": "Sister"}, "R84": {"name": "Jessie Smith", "alias": "", "notes": "", "source": "", "moves": "", "status": "cited", "birth": "", "place": "", "death": "", "life": "", "to": "30", "rel": "Sister"}, "R85": {"name": "Thomas Arthur Dunning", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "c. 1881", "place": "St. Peter, MN", "death": "", "life": "", "to": "R75", "rel": "Likely father"}, "R86": {"name": "Mary Hirvela", "alias": "", "notes": "", "source": "", "moves": "", "status": "lead", "birth": "1888", "place": "Hancock, MI", "death": "1925", "life": "deceased", "to": "R75", "rel": "Likely mother"}}, "sources": {}, "dna": {"provider": "", "date": "", "rows": []}, "next": 87}</script>
 <script>
 const $ = id => document.getElementById(id)
-const {people} = JSON.parse($('archive').textContent)
+const book = JSON.parse($('archive').textContent)
+const {people} = book
 const ids = Object.keys(people)
 const links = Object.fromEntries(ids.map(id => [id, []]))
 const evidence = {memory:'Family account', cited:'Record', lead:'Possible match'}
 const mobile = matchMedia('(max-width:760px)')
-const trail = [], folded = new Set()
+const trail = []
 let current = '1', overview = false, extended = false
 $('count').textContent = ids.length + ' people'
 
@@ -190,7 +185,7 @@ function family(){
   }
   const row=add(view,'div','row')
   const focus=card(row,{id:current,rel:'In focus'},true)
-  focus.onclick=()=>{overview=true;render()}
+  focus.onclick=()=>{overview=true;render();highlight(current)}
   focus.title='Locate in whole tree'
   if(!mobile.matches && partners.length===1) place(row,partners[0])
   if(!mobile.matches && kids.length && kids.length<=3){
@@ -230,61 +225,198 @@ function family(){
   }
 }
 const map=$('map'), canvas=$('canvas')
-let zoom=1
-function center(el){
-  const r=el.getBoundingClientRect(), v=map.getBoundingClientRect()
-  map.scrollBy(r.left+r.width/2-v.left-v.width/2,r.top+r.height/2-v.top-v.height/2)
+const accessible=()=>ids
+const viaLead=tentative
+function relation(id){
+  const edge=links[id].find(e=>!e.out)
+  return edge?(people[id].rel||'Parent')+' of '+people[edge.id].name:'Starting person'
 }
-function tree(anchor=current){
-  canvas.replaceChildren()
-  function branch(parent,edge){
-    const {id,status}=edge
-    const wrap=add(parent,'div','branch '+(status||''))
-    const node=add(wrap,'div','node')
-    card(node,edge,id===current)
-    const next=links[id].filter(e=>e.out)
-    if(!next.length) return
-    const closed=folded.has(id)
-    const toggle=add(node,'button','',closed?'+':'−')
-    toggle.setAttribute('aria-label',(closed?'Expand ':'Collapse ')+people[id].name)
-    toggle.setAttribute('aria-expanded',!closed)
-    toggle.onclick=()=>{
-      if(closed) folded.delete(id)
-      else folded.add(id)
-      tree(id)
-    }
-    if(!closed){
-      const children=add(wrap,'div','children')
-      next.forEach(e=>branch(children,e))
-    }
+const NS='http://www.w3.org/2000/svg';
+let zoomMap=1,selectedMap='',mapPositions={},linksMap=[],mapWidth=5050,mapHeight=1890;
+const mapLeft=-1510;
+function svgEl(tag,attrs,parent,txt){
+ const el=document.createElementNS(NS,tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(txt!==undefined)el.textContent=txt;parent.append(el);return el
+}
+function renderWhole(){
+ const s=canvas;s.replaceChildren();mapPositions={};linksMap=[];
+ const pos=mapPositions,ink='#153e37',green='#296854',gold='#a15924',violet='#81506b',blue='#416e8b';
+ function node(id,x,y,desc='',size=0){
+  id=String(id);if(!people[id])return;
+  pos[id]={x,y,desc:desc||relation(id),w:[201,252,288][size],h:[75,98,110][size],size}
+ }
+ function row(y,arr){for(const entry of arr){const [id,x,desc,size]=entry;node(id,x,y,desc,size)}}
+ row(104,[[112,-1160],[113,-920],[114,-600],[115,-350],[116,655],[117,900],[118,1140],[119,1375],['R53',1610,'Possible father of Mary E.'],[124,2060],[125,2275],[126,2500],[127,2715]]);
+ row(312,[[56,-1040,'Father of Russell',1],[57,-475,'Mother of Russell',1],[58,655,'Father of Julia',1],[59,945,'Mother of Julia',1],[60,1320,'Father of Charles',1],[61,1610,'Mother of Charles',1],[62,2180,'Father of Sadie',1],[63,2490,'Mother of Sadie',1],['R46',2740,'Eliza’s later husband']]);
+ const holmesSiblings=['R65','R66','R67','R68','R69','R70','R71'];
+ holmesSiblings.forEach((id,j)=>node(id,-1340+j*235,535,j===3?'Sister of Russell':'Brother of Russell'));
+ row(687,[['R72',-1340,'Leon’s wife'],['R73',-1105,'Likely wife of Warren'],['R74',-870,'Possible wife of Cecil']]);
+ row(535,[[28,370,'Everett’s father',1],[29,665,'Everett’s mother',1],[30,1410,'Dolly’s father',1],[31,1760,'Dolly’s mother',1],['R42',2460],['R43',2710],['R51',3110],['R52',3350]]);
+ for(let i=0;i<6;i++)node('R'+(54+i),935+i%2*215,451+Math.floor(i/2)*84,i?'Sibling of Julia':'Half-brother of Julia');
+ node('R60',520,707,'Sister of Julia');
+ node('R61',2090,535,'Sadie’s brother');
+ node('R77',2140,650,'Dolly’s brother');
+ row(420,[['R78',1845,'Charles’s sister'],['R79',2055,'Charles’s sister'],['R80',2292,'Charles’s brother'],['R82',2640,'Charles’s brother'],['R83',2850,'Charles’s sister'],['R84',3060,'Charles’s sister'],['R81',3400,'Harry’s son']]);
+ row(707,[['R45',955,'John’s wife'],['R44',1190,'Brother of Charles'],['R40',2730,'Warren’s sister'],['R41',2960,'Warren’s brother']]);
+ row(902,[['R27',124,'Helen’s husband'],['R26',350,'Everett’s sister'],['R28',568,'Everett’s brother'],['R29',785,'Everett’s sister'],['R30',1002,'Everett’s sister'],['R25',1219,'Everett’s later wife'],[14,1470,'Kathy’s father',1],[15,1780,'Kathy’s mother',1],['R24',2450,'Kathy’s stepfather',1],['R35',2732,'Warren’s earlier wife'],['R49',3050,'Wayne’s father',1],['R50',3350,'Wayne’s mother',1]]);
+ row(754,[['R62',1400,'John & Ethel’s daughter'],['R64',1610,'Likely son of John & Ethel'],['R63',1820,'John & Ethel’s daughter']]);
+ row(767,[['R31',2030,'Aunt who raised Dolly'],['R32',2240,'Uncle who raised Dolly']]);
+ row(1010,[['R33',1940,'Dolly’s cousin'],['R34',2160,'Dolly’s cousin']]);
+ row(902,[[20,-450,'Father of Otis'],[21,-230,'Mother of Otis']]);
+ row(1057,[[10,-340,'Sheila’s father'],[11,-130,'Sheila’s mother'],['R18',80,'Dick’s sister'],['R19',290,'Dick’s sibling'],['R85',505,'Likely father of Charles'],['R86',715,'Likely mother of Charles'],['R76',930,'Charles’s later wife'],['R75',1150,'Thomas’s father'],['R47',1360,'Thomas’s mother']]);
+ row(1220,[['R20',125,'Dick’s spouse'],[4,398,'Ted’s father',1],[5,691,'Ted’s mother',1],['R17',966,'Kathy’s half-brother',1],[6,1228,'Kristin’s father',1],[7,1489,'Kristin’s mother',1],['R21',1723,'Kathy’s brother'],['R22',1958,'Adopted by Warren',1],['R23',2212,'Julie’s husband',1],['R36',2440,'Margaret & Warren’s child'],['R38',2670,'Beverly’s spouse'],['R37',2900,'Margaret & Warren’s child'],['R39',3130,'Verita’s spouse'],['R48',3380,'Philip’s brother']]);
+ row(1480,[['R11',138,'Ted’s sibling'],['R12',362,'Ted’s sibling'],['R13',586,'Ted’s sibling'],[2,855,'Jeremy’s father',1],[3,1165,'Jeremy’s mother',1],['R15',1450,'Kristin’s sibling'],['R16',1680,'Kathy’s daughter'],['R3',2240,'Taylor’s mother',1],['R4',2590,'Taylor’s father',1]]);
+ node('R14',138,1580,'Ted’s sibling');
+ row(1755,[['R7',135,'Jeremy’s sibling'],['R8',374,'Jeremy’s sibling'],['R9',611,'Jeremy’s sibling'],['R10',848,'Jeremy’s sibling'],[1,1170,'Born Jeremy Matthew Pearson',2],['R1',1550,'Jeremy’s partner',2],['R2',1890,'Taylor’s sister'],['R5',2450,'Taylor’s half-sibling'],['R6',2750,'Taylor’s half-sibling']]);
+ const placements=book.placements||{};
+ for(const [i,old] of Object.entries(placements))if(pos[i]&&(old[0]!==people[i].to||old[1]!==people[i].rel))delete pos[i];
+ const added=accessible().filter(i=>!pos[i]);mapHeight=1890+Math.ceil(added.length/11)*125;
+ added.forEach((i,j)=>node(i,180+j%11*310,1930+Math.floor(j/11)*125,relation(i),1));
+ s.setAttribute('viewBox',[mapLeft,0,mapWidth,mapHeight].join(' '));
+ svgEl('rect',{x:mapLeft,width:mapWidth,height:mapHeight,fill:'#faf8f1'},s);
+ function label(x,y,t,color=green,size=18,align='middle'){
+  return svgEl('text',{x,y,'text-anchor':align,fill:color,'font-family':'Arial,sans-serif','font-size':size,'font-weight':600},s,t)
+ }
+ function line(ids,points,type=''){
+  ids=ids.map(String);if(ids.some(k=>!pos[k]||added.includes(k)))return;
+  const el=svgEl('path',{d:'M'+points.map(p=>p.join(' ')).join(' L'),fill:'none',stroke:type==='?'?gold:type==='p'?violet:type==='s'?blue:green,'stroke-width':type==='s'?2.5:3.5,'stroke-dasharray':type==='?'?'10 7':type==='s'?'3 6':'none','stroke-linecap':'round','stroke-linejoin':'round'},s);
+  linksMap.push({ids,el})
+ }
+ function family(parents,kids,y,weak=false){
+  parents=parents.filter(k=>pos[k]);kids=kids.filter(k=>pos[k]);if(!parents.length||!kids.length)return;
+  const mid=parents.reduce((t,k)=>t+pos[k].x,0)/parents.length;
+  for(const k of parents){const a=pos[k];line([...parents,...kids],[[a.x,a.y+a.h/2],[a.x,y],[mid,y]],weak?'?':'')}
+  for(const k of kids){const a=pos[k];line([...parents,k],[[mid,y],[a.x,y],[a.x,a.y-a.h/2]],weak?'?':'');svgEl('path',{d:'M'+(a.x-7)+' '+(a.y-a.h/2-10)+'h14l-7 11z',fill:weak?gold:green},s)}
+ }
+ function pair(a,b,type='p'){if(pos[a]&&pos[b])line([a,b],[[pos[a].x,pos[a].y],[pos[b].x,pos[b].y]],type)}
+ family([112,113],[56],207);family([114,115],[57],207,true);family([116,117],[58],207,true);family(['R53'],[61],207,true);
+ family([124,125],[62],207);family([126,127],[63],207);pair(63,'R46');
+ family([56,57],[28,...holmesSiblings],407);
+ pair('R65','R72');pair('R66','R73','?');pair('R67','R74','?');
+ line(['R68','R58'],[[-635,572],[-635,787],[810,787],[810,637],[840,637]],'?');
+ label(-300,777,'Likely marriage · 1924',gold);
+ family([58,59],[29],398);family([118,119],[59],207,true);
+ family([60,61],[30],416);family([62,63],[31],475);
+ line([60,61,'R78'],[[1610,372],[1845,372],[1845,382]]);svgEl('path',{d:'M1838 372h14l-7 11z',fill:green},s);
+ line([60,61,'R79'],[[1845,372],[2055,372],[2055,382]]);svgEl('path',{d:'M2048 372h14l-7 11z',fill:green},s);
+ line([60,61,'R80'],[[2055,372],[2292,372],[2292,382]]);svgEl('path',{d:'M2285 372h14l-7 11z',fill:green},s);
+ for(const [k,a,b] of [['R82',2292,2640],['R83',2640,2850],['R84',2850,3060]]){line([60,61,k],[[a,372],[b,372],[b,382]]);svgEl('path',{d:'M'+(b-7)+' 372h14l-7 11z',fill:green},s)}
+ line(['R46','R81'],[[2841,338],[3400,338],[3400,382]]);svgEl('path',{d:'M3393 372h14l-7 11z',fill:green},s);
+ pair(28,29);pair(30,31);pair('R44','R45');
+ line([30,'R44'],[[1325,579],[1268,646],[1190,646],[1190,670]],'s');
+ for(let i=54;i<=59;i++){const k='R'+i,a=pos[k];if(a)line([29,k],[[780,535],[817,535],[817,a.y],[a.x,a.y]],'s')}
+ line([31,'R61'],[[1886,535],[1990,535]],'s');
+ line([29,'R60'],[[665,584],[665,611],[520,611],[520,670]],'s');
+ for(const k of ['R62','R63','R64'])if(pos[k]){
+  const x=pos[k].x;
+  line(['R44','R45',k],[[1073,707],[1073,768],[1310,768],[1310,700],[x,700],[x,716]],k==='R64'?'?':'');
+  svgEl('path',{d:'M'+(x-6)+' 706h12l-6 10z',fill:k==='R64'?gold:green},s)
+ }
+ family([28,29],['R28',14],802);line([30,15],[[1410,584],[1410,683],[1925,683],[1925,817],[1780,817],[1780,853]]);
+ line([31,15],[[1760,584],[1760,683]]);
+ line([30,31,'R77'],[[1925,683],[1985,650],[2040,650]]);
+ svgEl('path',{d:'M1773 843h14l-7 11z',fill:green},s);
+ family(['R42','R43'],['R24','R40','R41'],627);
+ family(['R51','R52'],['R50'],700);
+ pair('R27','R26');pair('R25',14);pair(14,15);pair(15,'R24');pair('R24','R35');
+ for(const k of ['R26','R29','R30'])if(pos[k])line([14,k],[[1470,865],[1470,838],[pos[k].x,838],[pos[k].x,865]],'s');
+ for(const [k,y] of [['R31',825],['R32',825],['R33',954],['R34',954]])if(pos[k])line([15,k],[[1860,902],[1915,y],[pos[k].x,y],[pos[k].x,pos[k].y]],'s');
+ family([14],['R17'],981);
+ family([14,15],[7,'R21','R22'],1102);
+ line(['R24','R22'],[[2370,945],[2310,999],[2310,1143],[1960,1143],[1960,1171]],'s');label(2130,1130,'Adoption',blue);
+ family(['R24','R35'],['R36','R37'],1070);
+ family(['R49','R50'],['R48'],1090);
+ line(['R23','R48'],[[2212,1269],[2212,1310],[3380,1310],[3380,1258]],'s');label(2780,1342,'Brothers',blue);
+ pair('R22','R23');pair('R36','R38');pair('R37','R39');
+ family(['R75','R47'],[6],1136);pair('R75','R47');pair('R75','R76');
+ line([4,'R18'],[[398,1180],[398,1130],[80,1130],[80,1094]],'s');line([4,'R19'],[[398,1180],[398,1130],[290,1130],[290,1094]],'s');
+ for(const k of ['R85','R86'])if(pos[k])line(['R85','R86','R75'],[[pos[k].x,1019],[pos[k].x,1000],[1150,1000],[1150,1009]],'?');svgEl('path',{d:'M1143 1009h14l-7 11z',fill:gold},s);
+ family([20,21],[10],981);family([10,11],[5],1150);pair(10,11);
+ pair('R20',4);pair(4,5);pair(6,7);
+ family([4],['R11','R12','R13'],1350);family([4,5],[2],1380);
+ line([4,'R14'],[[398,1269],[398,1350],[22,1350],[22,1580],[38,1580]]);
+ svgEl('path',{d:'M29 1573v14l10 -7z',fill:green},s);
+ family([6,7],[3],1370);family([7],['R16'],1340);
+ line([3,'R15'],[[1165,1480],[1450,1480]],'s');
+ pair(2,3);family([2,3],[1],1630);
+ family(['R3','R4'],['R1'],1595);family(['R4'],['R5','R6'],1660);
+ pair(1,'R1');pair('R1','R2','s');
+ for(const k of ['R7','R8','R9','R10'])if(pos[k])line([1,k],[[1080,1730],[1015,1680],[pos[k].x,1680],[pos[k].x,1718]],'s');
+ label(2900,85,'THE LANNING FAMILY',ink,29,'start');
+ label(2900,124,'Read downward from parents to children.',green,21,'start');
+ for(const [j,t,color,style] of [[0,'Parent  →  child',green,''],[1,'Partner or spouse',violet,''],[2,'Sibling, care or other kin',blue,'3 6'],[3,'Possible connection',gold,'10 7']]){
+ const y=177+j*45;svgEl('path',{d:'M2900 '+y+'h76',stroke:color,'stroke-width':4,'stroke-dasharray':style||'none'},s);label(3000,y+7,t,color,21,'start')}
+ const measure=document.createElement('canvas').getContext('2d');
+ function textAt(g,t,y,size,font,color,w,weight=400){
+  measure.font=weight+' '+size+'px '+font;const width=measure.measureText(t).width;
+  svgEl('text',{x:0,y,fill:color,'text-anchor':'middle','font-family':font,'font-size':size,'font-weight':weight,...(width>w?{textLength:w,lengthAdjust:'spacingAndGlyphs'}:{})},g,t)
+ }
+ for(const [id,a] of Object.entries(pos)){
+  const p=people[id],{x,y,w,h,size,desc}=a,root=size===2,weak=viaLead(id);
+  const g=svgEl('g',{'data-id':id,transform:'translate('+x+' '+y+')',tabindex:0,role:'button','aria-label':p.name+' • '+desc,style:'cursor:pointer'},s);
+  svgEl('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:size?13:10,fill:root?ink:weak?'#fff1da':size?'#e2efe7':'#fffefa',stroke:weak?gold:root?ink:size?green:'#8daaa0','stroke-width':2},g);
+  svgEl('title',{},g,p.name+' • '+desc);
+  const c=root?'#ffffff':ink;
+  textAt(g,p.name,size?-12:-4,size===2?26:size?24:20,'Georgia,serif',c,w-18,600);
+  textAt(g,desc,size?13:20,size?17:15,'Arial,sans-serif',root?'#e2efe7':weak?gold:green,w-18);
+  if(size)textAt(g,[p.birth,p.death].filter(Boolean).join(' – ')||p.alias.split(' • ')[0]||' ',35,14,'Arial,sans-serif',root?'#f5d8ac':'#526a60',w-22);
+
+  g.onclick=()=>selectedMap===id?visit(id):highlight(id)
+  g.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}
   }
-  branch(canvas,{id:'1',rel:'Starting person'})
-  center(canvas.querySelector('[data-id="'+anchor+'"]'))
+ }
 }
-function reveal(){
-  let id=current
-  while(id!=='1'){
-    id=links[id].find(e=>!e.out).id
-    folded.delete(id)
+function paint(id){
+  selectedMap=id
+  const related=new Set([id])
+  for(const line of linksMap){
+    const hit=line.ids.includes(id)
+    line.el.style.opacity=!id||hit?1:.18
+    if(hit)line.ids.forEach(k=>related.add(k))
   }
-  zoom=1
-  canvas.style.zoom=zoom
-  tree()
+  if(id)links[id].forEach(e=>related.add(e.id))
+  for(const g of canvas.querySelectorAll('g[data-id]')){
+    g.style.opacity=!id||related.has(g.dataset.id)?1:.3
+    g.firstElementChild.setAttribute('stroke-width',g.dataset.id===id?6:2)
+  }
+  const info=$('readout')
+  info.replaceChildren()
+  if(id){
+    add(info,'button','',people[id].name+' · View family →').onclick=()=>visit(id)
+  }else info.textContent='Select a person to highlight connections. Drag to move around the tree.'
 }
+function minimum(){return Math.min(map.clientWidth/mapWidth,map.clientHeight/mapHeight)}
 function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
-  const ratio=value/zoom
+  const next=Math.max(minimum(),Math.min(2,value))
+  const ratio=next/zoomMap
   const left=(map.scrollLeft+x)*ratio-x, top=(map.scrollTop+y)*ratio-y
-  canvas.style.zoom=zoom=value
+  zoomMap=next
+  canvas.style.width=mapWidth*next+'px'
+  canvas.style.height=mapHeight*next+'px'
+  $('pct').textContent=Math.round(next*100)+'%'
   map.scrollTo(left,top)
 }
-$('plus').onclick=()=>scale(Math.min(2,zoom*1.4))
-$('minus').onclick=()=>scale(Math.max(.02,zoom/1.4))
-$('fit').onclick=()=>{
-  canvas.style.zoom=zoom=1
-  scale(Math.min(1,map.clientWidth/canvas.offsetWidth,map.clientHeight/canvas.offsetHeight),0,0)
+function highlight(id){
+  paint(id)
+  scale(Math.max(.79,zoomMap))
+  const p=mapPositions[id]
+  map.scrollTo((p.x-mapLeft)*zoomMap-map.clientWidth/2,p.y*zoomMap-map.clientHeight/2)
 }
-$('center').onclick=reveal
-$('expand').onclick=()=>{folded.clear();reveal()}
+function fit(){
+  paint('')
+  scale(0,0,0)
+  map.scrollTo(0,0)
+}
+function reveal(){
+  if(!canvas.childElementCount)renderWhole()
+  fit()
+}
+$('plus').onclick=()=>scale(zoomMap*1.35)
+$('minus').onclick=()=>scale(zoomMap/1.35)
+$('fit').onclick=fit
+$('center').onclick=()=>highlight(selectedMap||current)
 
 const pointers=new Map()
 let moved=false
@@ -303,7 +435,7 @@ map.onpointermove=e=>{
   pointers.set(e.pointerId,e)
   const [u,v,r]=gesture()
   const rect=map.getBoundingClientRect()
-  if(d) scale(Math.max(.02,Math.min(2,zoom*r/d)),x-rect.left,y-rect.top)
+  if(d) scale(Math.max(.02,Math.min(2,zoomMap*r/d)),x-rect.left,y-rect.top)
   if(d||Math.abs(x-u)+Math.abs(y-v)>2) moved=true
   map.scrollBy(x-u,y-v)
 }
@@ -336,6 +468,7 @@ function render(){
   $('local').setAttribute('aria-pressed',!overview)
   $('whole').setAttribute('aria-pressed',overview)
   $('back').disabled=!trail.length&&!overview
+  document.querySelector('footer').hidden=overview
   $('family').hidden=overview
   $('overview').hidden=!overview
   if(overview)reveal()
@@ -348,7 +481,7 @@ $('back').onclick=()=>{
 }
 $('local').onclick=()=>{overview=false;render()}
 $('whole').onclick=()=>{overview=true;render()}
-window.onresize=()=>{if(!overview)family()}
+window.onresize=()=>{if(!overview)family();else if(!selectedMap)fit()}
 render()
 </script>
 </html>
