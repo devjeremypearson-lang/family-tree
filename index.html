@@ -89,8 +89,8 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 </header>
 <nav><button id="back">← Back</button><div class="switch"><button id="local">Family</button><button id="whole">Whole tree</button></div><span id="count"></span></nav>
 <main>
-<section id="family" aria-label="Family"></section>
-<section id="overview" hidden>
+<section id="family" hidden aria-label="Family"></section>
+<section id="overview">
 <div class="tools"><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><span id="pct"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button></div><div id="readout" aria-live="polite"></div>
 <div id="map" tabindex="0" aria-label="Connected tree"><svg id="canvas" aria-label="The Lanning family tree"></svg></div>
 </section>
@@ -106,7 +106,7 @@ const links = Object.fromEntries(ids.map(id => [id, []]))
 const evidence = {memory:'Family account', cited:'Record', lead:'Possible match'}
 const mobile = matchMedia('(max-width:760px)')
 const trail = []
-let current = '1', overview = false, extended = false
+let current = '1', overview = true, extended = false
 $('count').textContent = ids.length + ' people'
 
 // Each profile stores its relationship to one earlier profile.
@@ -419,6 +419,15 @@ $('plus').onclick=()=>scale(zoomMap*1.35)
 $('minus').onclick=()=>scale(zoomMap/1.35)
 $('fit').onclick=fit
 $('center').onclick=()=>highlight(selectedMap||current)
+
+map.addEventListener('wheel',e=>{
+  if(!e.deltaY)return
+  e.preventDefault()
+  const rect=map.getBoundingClientRect()
+  const unit=e.deltaMode===1?16:e.deltaMode===2?map.clientHeight:1
+  const delta=Math.max(-250,Math.min(250,e.deltaY*unit))
+  scale(zoomMap*Math.exp(-delta*.002),e.clientX-rect.left-map.clientLeft,e.clientY-rect.top-map.clientTop)
+},{passive:false})
 
 const pointers=new Map()
 let moved=false
