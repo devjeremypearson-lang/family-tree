@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="9c289907bea1">
+<meta name="build" content="635c2ae56184">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -55,7 +55,7 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 .legend{font-size:14px;flex-wrap:wrap;justify-content:center}
 .legend span:before{content:'';display:inline-block;width:32px;border-top:4px var(--style) var(--ink);margin-right:8px;vertical-align:middle}
 .tools{justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
-#map{height:calc(100dvh - 274px);min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
+#map{height:max(calc(100dvh - 274px),min(53.7vw,100dvh - 24px));min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
 #canvas{display:block;background:#faf8f1;max-width:none}
 #canvas g:hover rect,#canvas g:focus rect{stroke:#bd7528;stroke-width:5}
 #map{border:1px solid #b9cabc;border-radius:12px;background:#faf8f1;overscroll-behavior:contain}
@@ -294,7 +294,7 @@ function svgEl(tag,attrs,parent,txt){
 }
 // ───────── Chart settings. The layout is computed from the profile data, so edit these tables, never coordinates. ─────────
 // Captions shown under a name. Anyone missing here gets the caption built from the relationship in relatives.txt.
-const mapCaptions={"1":"Born Jeremy Matthew Pearson","2":"Jeremy’s father","3":"Jeremy’s mother","4":"Ted’s father","5":"Ted’s mother","6":"Kristin’s father","7":"Kristin’s mother","10":"Sheila’s father","11":"Sheila’s mother","14":"Kathy’s father","15":"Kathy’s mother","20":"Father of Otis","21":"Mother of Otis","22":"Likely father of Jeanne","23":"Likely mother of Jeanne","28":"Everett’s father","29":"Everett’s mother","30":"Dolly’s father","31":"Dolly’s mother","56":"Father of Russell","57":"Mother of Russell","58":"Father of Julia","59":"Mother of Julia","60":"Father of Charles","61":"Mother of Charles","62":"Father of Sadie","63":"Mother of Sadie","224":"Likely father of James","225":"Mother of James","226":"Father of Prussia","227":"Mother of Prussia","452":"Father of Phillips Hill","454":"Father of Elvira Dodge","455":"Mother of Elvira Dodge","R53":"Possible father of Mary E.","R46":"Eliza’s later husband","R65":"Brother of Russell","R66":"Brother of Russell","R67":"Brother of Russell","R68":"Sister of Russell","R69":"Brother of Russell","R70":"Brother of Russell","R71":"Brother of Russell","R72":"Leon’s wife","R73":"Likely wife of Warren","R74":"Possible wife of Cecil","R54":"Half-brother of Julia","R55":"Sibling of Julia","R56":"Sibling of Julia","R57":"Sibling of Julia","R58":"Sibling of Julia","R59":"Sibling of Julia","R60":"Sister of Julia","R115":"Father of Mary Lydia","R116":"Sister of Mary Lydia","R117":"Brother of Mary Lydia","R118":"Sister of Mary Lydia","R119":"Brother of Mary Lydia","R61":"Sadie’s brother","R77":"Dolly’s brother","R89":"Edward’s brother","R94":"Possible father of Emeline","R95":"Possible mother of Emeline","R96":"Father of Blanche","R97":"Mother of Blanche","R126":"Likely father of Carroll","R127":"Likely mother of Carroll","R128":"Likely father of Ella D.","R129":"Likely mother of Ella D.","R130":"Likely father of Phineas","R131":"Likely mother of Phineas","R132":"Likely father of Cynthia","R133":"Likely mother of Cynthia","R134":"Likely mother of Lewis","R135":"Likely father of Lewis","R136":"Likely father of Rosanna","R137":"Likely mother of Rosanna","R138":"Likely father of Elihu","R139":"Father of Eusebius","R140":"Mother of Eusebius","R141":"Brother of Eusebius","R142":"Edward’s brother","R143":"Edward’s brother","R144":"Florence’s brother","R120":"Father of Adah Ruth","R121":"Mother of Adah Ruth","R122":"Likely brother of Thomas Arthur","R124":"Possible sister of Thomas Arthur","R125":"Possible brother of Thomas Arthur","R123":"Possible husband of Mary A.","R99":"Father of Mary A.","R113":"Likely father of James N.","R114":"Likely mother of James N.","R98":"Mother of Mary A.","R92":"Father of Charles S.","R93":"Mother of Charles S.","R90":"Father of Thomas Arthur","R91":"Mother of Thomas Arthur","R87":"Likely sister of Timothy V.","R88":"Likely brother of Timothy V.","R78":"Charles’s sister","R79":"Charles’s sister","R80":"Charles’s brother","R82":"Charles’s brother","R83":"Charles’s sister","R84":"Charles’s sister","R81":"Harry’s son","R45":"John’s wife","R44":"Brother of Charles","R40":"Warren’s sister","R41":"Warren’s brother","R27":"Helen’s husband","R26":"Everett’s sister","R85":"Father of Charles","R86":"Mother of Charles","R28":"Everett’s brother","R29":"Everett’s sister","R30":"Everett’s sister","R25":"Everett’s later wife","R24":"Kathy’s stepfather","R35":"Warren’s earlier wife","R49":"Wayne’s father","R50":"Wayne’s mother","R62":"John & Ethel’s daughter","R64":"Likely son of John & Ethel","R63":"John & Ethel’s daughter","R31":"Aunt who raised Dolly","R32":"Uncle who raised Dolly","R33":"Dolly’s cousin","R34":"Dolly’s cousin","R18":"Dick’s sister","R19":"Dick’s sibling","R102":"Mary Ann’s husband","R100":"Sister of Charles","R101":"Brother of Charles","R76":"Charles’s later wife","R75":"Thomas’s father","R47":"Thomas’s mother","R20":"Dick’s spouse","R17":"Kathy’s half-brother","R21":"Kathy’s brother","R22":"Adopted by Warren","R23":"Julie’s husband","R36":"Margaret & Warren’s child","R38":"Beverly’s spouse","R37":"Margaret & Warren’s child","R39":"Verita’s spouse","R48":"Philip’s brother","R11":"Ted’s sibling","R12":"Ted’s sibling","R13":"Ted’s sibling","R15":"Kristin’s sibling","R16":"Kathy’s daughter","R3":"Taylor’s mother","R4":"Taylor’s father","R14":"Ted’s sibling","R7":"Jeremy’s sibling","R8":"Jeremy’s sibling","R9":"Jeremy’s sibling","R10":"Jeremy’s sibling","R1":"Jeremy’s partner","R2":"Taylor’s sister","R5":"Taylor’s half-sibling","R6":"Taylor’s half-sibling","R103":"Sister of Mary A.","R104":"Brother of Mary A.","R105":"Sister of Mary A.","R106":"Sister of Mary A.","R107":"Brother of Mary A.","R108":"Jennie’s husband","R110":"Hiram’s wife","R109":"Likely husband of Frances","R112":"Possible son of Hiram","R111":"Likely son of Frances"};
+const mapCaptions={"1":"Born Jeremy Matthew Pearson","2":"Jeremy’s father","3":"Jeremy’s mother","4":"Ted’s father","5":"Ted’s mother","6":"Kristin’s father","7":"Kristin’s mother","10":"Sheila’s father","11":"Sheila’s mother","14":"Kathy’s father","15":"Kathy’s mother","20":"Father of Otis","21":"Mother of Otis","22":"Likely father of Jeanne","23":"Likely mother of Jeanne","28":"Everett’s father","29":"Everett’s mother","30":"Dolly’s father","31":"Dolly’s mother","56":"Father of Russell","57":"Mother of Russell","58":"Father of Julia","59":"Mother of Julia","60":"Father of Charles","61":"Mother of Charles","62":"Father of Sadie","63":"Mother of Sadie","224":"Likely father of James","225":"Mother of James","226":"Father of Prussia","227":"Mother of Prussia","452":"Father of Phillips Hill","454":"Father of Elvira Dodge","455":"Mother of Elvira Dodge","R53":"Possible father of Mary E.","R46":"Eliza’s later husband","R65":"Brother of Russell","R66":"Brother of Russell","R67":"Brother of Russell","R68":"Sister of Russell","R69":"Brother of Russell","R70":"Brother of Russell","R71":"Brother of Russell","R72":"Leon’s wife","R73":"Likely wife of Warren","R74":"Possible wife of Cecil","R54":"Half-brother of Julia","R55":"Sibling of Julia","R56":"Sibling of Julia","R57":"Sibling of Julia","R58":"Sibling of Julia","R59":"Sibling of Julia","R60":"Sister of Julia","R115":"Father of Mary Lydia","R116":"Sister of Mary Lydia","R117":"Brother of Mary Lydia","R118":"Sister of Mary Lydia","R119":"Brother of Mary Lydia","R61":"Sadie’s brother","R77":"Dolly’s brother","R89":"Edward’s brother","R94":"Possible father of Emeline","R95":"Possible mother of Emeline","R96":"Father of Blanche","R97":"Mother of Blanche","R126":"Likely father of Carroll","R127":"Likely mother of Carroll","R128":"Likely father of Ella D.","R129":"Likely mother of Ella D.","R130":"Likely father of Phineas","R131":"Likely mother of Phineas","R132":"Likely father of Cynthia","R133":"Likely mother of Cynthia","R134":"Likely mother of Lewis","R135":"Likely father of Lewis","R136":"Likely father of Rosanna","R137":"Likely mother of Rosanna","R138":"Likely father of Elihu","R139":"Father of Eusebius","R140":"Mother of Eusebius","R141":"Brother of Eusebius","R142":"Edward’s brother","R143":"Edward’s brother","R144":"Florence’s brother","R120":"Father of Adah Ruth","R121":"Mother of Adah Ruth","R122":"Likely brother of Thomas Arthur","R124":"Possible sister of Thomas Arthur","R125":"Possible brother of Thomas Arthur","R123":"Possible husband of Mary A.","R99":"Father of Mary A.","R113":"Likely father of James N.","R114":"Likely mother of James N.","R98":"Mother of Mary A.","R92":"Father of Charles S.","R93":"Mother of Charles S.","R90":"Father of Thomas Arthur","R91":"Mother of Thomas Arthur","R87":"Likely sister of Timothy V.","R88":"Likely brother of Timothy V.","R78":"Charles’s sister","R79":"Charles’s sister","R80":"Charles’s brother","R82":"Charles’s brother","R83":"Charles’s sister","R84":"Charles’s sister","R81":"Harry’s son","R45":"John’s wife","R44":"Brother of Charles","R40":"Warren’s sister","R41":"Warren’s brother","R27":"Helen’s husband","R26":"Everett’s sister","R85":"Father of Charles","R86":"Mother of Charles","R28":"Everett’s brother","R29":"Everett’s sister","R30":"Everett’s sister","R25":"Everett’s later wife","R24":"Kathy’s stepfather","R35":"Warren’s earlier wife","R49":"Wayne’s father","R50":"Wayne’s mother","R62":"John & Ethel’s daughter","R64":"Likely son of John & Ethel","R63":"John & Ethel’s daughter","R31":"Aunt who raised Dolly","R32":"Uncle who raised Dolly","R33":"Dolly’s cousin","R34":"Dolly’s cousin","R18":"Dick’s sister","R19":"Dick’s sibling","R102":"Mary Ann’s husband","R100":"Sister of Charles","R101":"Brother of Charles","R76":"Charles’s later wife","R75":"Thomas’s father","R47":"Thomas’s mother","R20":"Dick’s spouse","R17":"Kathy’s half-brother","R21":"Kathy’s brother","R22":"Adopted by Warren","R23":"Julie’s husband","R36":"Margaret & Warren’s child","R38":"Beverly’s spouse","R37":"Margaret & Warren’s child","R39":"Verita’s spouse","R48":"Philip’s brother","R11":"Ted’s sibling","R12":"Ted’s sibling","R13":"Ted’s sibling","R15":"Kristin’s sibling","R16":"Kathy’s daughter","R3":"Taylor’s mother","R4":"Taylor’s father","R14":"Ted’s sibling","R7":"Jeremy’s sibling","R8":"Jeremy’s sibling","R9":"Jeremy’s sibling","R10":"Jeremy’s sibling","R1":"Jeremy’s partner","R2":"Taylor’s sister","R5":"Taylor’s half-sibling","R6":"Taylor’s half-sibling","R103":"Sister of Mary A.","R104":"Brother of Mary A.","R105":"Sister of Mary A.","R106":"Sister of Mary A.","R107":"Brother of Mary A.","R108":"Jennie’s husband","R110":"Hiram’s wife","R109":"Likely husband of Frances","R112":"Possible son of Hiram","R111":"Likely son of Frances","112":"Father of Edward","113":"Mother of Edward","114":"Father of Mary W.","115":"Mother of Mary W.","116":"Father of Andrew D.","117":"Mother of Andrew D.","118":"Father of Florence","119":"Mother of Florence","124":"Father of Timothy V.","125":"Mother of Timothy V.","126":"Father of Eliza","127":"Mother of Eliza","R42":"Warren’s parent","R43":"Warren’s parent","R51":"Leta’s parent","R52":"Leta’s parent"};
 const mapConfig={
  // Tinted family lanes. `above` tints the ancestry of those people. `unit` tints a side family from that person upward.
  lanes:[
@@ -312,9 +312,12 @@ const mapConfig={
  weakParents:['58'],
  // Ties between people who sit far apart. Each gets a matching numbered badge instead of a long line.
  ties:[['R68','R58','?','Likely marriage, 1924'],['R22','R24','s','Adopted by Warren']],
- stackRows:8,
+ // A stack column taller than this starts another column.
+ stackHeight:330,
  // Couples with no later partners stand one above the other from this generation up. Plain couples do so earlier.
- tallFrom:6,tallPlainFrom:4
+ tallFrom:5,tallPlainFrom:4,
+ // A generation with fewer couples than this keeps them side by side, which keeps a sparse row short.
+ tallMin:3
 };
 function mapRole(rel){
  const r=(rel||'').toLowerCase().replace(/\b(likely|possible|later|earlier)\s+/g,'').replace(/^half-/,'');
@@ -382,44 +385,114 @@ function mapModel(){
  return {root,sides,ties,top,G,orphans:ids.filter(id=>!placed.has(id))}
 }
 // Step 2. Measure one unit. x is measured from the point where the couple’s line to their children starts.
-const mapSizes=[[190,50],[240,92],[270,104],[214,76]];
+// Card types: 0 later partner, 1 direct ancestor, 2 Jeremy and partner, 3 stacked elder couple. Sizes are font sizes.
+const mapType={
+ 0:{name:21,cap:14.5,lim:150,min:100,pad:24,vpad:16},
+ 1:{name:27,cap:17.5,yr:15.5,lim:185,min:150,pad:30,vpad:26},
+ 2:{name:31,cap:19,yr:17,lim:240,min:180,pad:34,vpad:30},
+ 3:{name:24,cap:15.5,yr:14.5,lim:176,min:130,pad:26,vpad:18},
+ chip:{name:21,cap:14.5,lim:150,min:90,pad:22,vpad:14}};
+const mapInk=document.createElement('canvas').getContext('2d');
+// Widths come from the text itself, with a little slack because the serif font differs between computers.
+function mapTextW(t,size,serif,weight){mapInk.font=(weight||400)+' '+size+'px '+(serif?'Georgia,serif':'Arial,sans-serif');return mapInk.measureText(t||'').width*1.06}
+// Text wider than the limit breaks into two balanced lines, which keeps cards narrow and type large.
+function mapWrap(t,size,serif,weight,limit){
+ const words=t.split(' ');if(words.length<2||mapTextW(t,size,serif,weight)<=limit)return [t];
+ let best=null;
+ for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),w=Math.max(mapTextW(a,size,serif,weight),mapTextW(b,size,serif,weight));if(!best||w<best[0])best=[w,a,b]}
+ return [best[1],best[2]]
+}
+function mapCaption(id){
+ const o=(typeof book==='undefined'?{}:book.placements||{})[id],shifted=o&&(o[0]!==people[id].to||o[1]!==people[id].rel);
+ return !shifted&&mapCaptions[id]||relation(id)
+}
+function mapYears(id){const p=people[id];return [p.birth,p.death].filter(Boolean).join(' – ')||(p.alias||'').split(' • ')[0]||''}
+// One card: its lines of text and the size they need. `plain` drops the caption, `plus` leaves room for the spouse mark.
+function mapCard(id,type,plain,plus){
+ const T=mapType[type],out=[],nm=mapWrap(people[id].name,T.name,1,600,T.lim);
+ for(const t of nm)out.push({t,size:T.name,serif:1,weight:600,lh:T.name*1.16,role:'name'});
+ const wide=Math.max(T.lim,...nm.map(t=>mapTextW(t,T.name,1,600)));
+ if(!plain)for(const t of mapWrap(mapCaption(id),T.cap,0,400,wide*1.12))out.push({t,size:T.cap,lh:T.cap*1.3,role:'cap'});
+ if(T.yr&&mapYears(id))for(const t of mapWrap(mapYears(id),T.yr,0,400,wide*1.12))out.push({t,size:T.yr,lh:T.yr*1.35,role:'yr'});
+ return {lines:out,w:Math.round(Math.max(T.min,...out.map(l=>mapTextW(l.t,l.size,l.serif,l.weight)))+T.pad+(plus?24:0)),h:Math.round(out.reduce((a,l)=>a+l.lh,0)+T.vpad)}
+}
+// A stack chip shows only the name when its caption says nothing beyond the obvious. The stack heading carries the rest.
+function mapPlain(id,kind){
+ const c=mapCaption(id);
+ return kind==='sib'?/^(Brother|Sister|Sibling) of |’s (brother|sister|sibling)$/.test(c):kind==='mate'?/’s (wife|husband|spouse)$|^(Wife|Husband|Spouse) of /.test(c):/’s (son|daughter|child)$|^(Son|Daughter|Child) of /.test(c)
+}
+let mapCrowd={};
 function mapMeasure(u){
- if(u.ghost){u.items=[{ghost:u.ghost,x:0,w:230,h:76}];u.L=u.R=115;u.H=76;u.dropY=38;u.chips=[];u.rails=[];return}
+ if(u.ghost){u.items=[{ghost:u.ghost,x:0,w:250,h:84}];u.L=u.R=125;u.H=84;u.dropY=42;u.chips=[];u.rails=[];u.heads=[];return}
  let x=0;const items=[];
- u.tall=u.main.length===2&&u.order.length===2&&(u.gen>=mapConfig.tallFrom||u.gen>=mapConfig.tallPlainFrom&&!u.stacks.length);
- if(u.tall){const [w,h]=mapSizes[3];u.main.forEach((id,i)=>items.push({id,x:i?w/2+18:-w/2-18,y:(i?1:-1)*(h+10)/2,w,h,size:3}))}
+ u.tall=u.main.length===2&&u.order.length===2&&(u.gen>=mapConfig.tallFrom&&mapCrowd[u.gen]>=mapConfig.tallMin||u.gen>=mapConfig.tallPlainFrom&&u.gen<mapConfig.tallFrom&&!u.stacks.length);
+ if(u.tall){
+  const c=u.main.map(id=>mapCard(id,3)),w=Math.max(c[0].w,c[1].w);
+  u.main.forEach((id,i)=>items.push({id,x:0,y:i?5+c[1].h/2:-5-c[0].h/2,w,h:c[i].h,size:3,spec:c[i]}))
+ }
  else u.order.forEach((id,i)=>{
-  const main=u.main.includes(id),size=main?(u.gen===1?2:u.gen>=mapConfig.tallFrom&&u.order.length===1?3:1):0,[w,h]=mapSizes[size];
+  const main=u.main.includes(id),size=main?(u.gen===1?2:u.gen>=mapConfig.tallFrom&&u.order.length===1?3:1):0,spec=mapCard(id,size),w=spec.w,h=spec.h;
   if(i)x+=main&&u.main.includes(u.order[i-1])?30:22;
-  items.push({id,x:x+w/2,w,h,size});x+=w
+  items.push({id,x:x+w/2,w,h,size,spec});x+=w
  });
  const m=u.main.map(id=>items.find(t=>t.id===id));
  const anchor=m.length===2?(m[0].x+m[0].w/2+m[1].x-m[1].w/2)/2:m[0].x;
  for(const t of items)t.x=u.tall?0:t.x-anchor;
  u.dropY=u.tall?m[1].y+m[1].h/2:m.length===2?0:m[0].h/2;
- u.items=items;u.chips=[];u.rails=[];
- const cardHalf=u.tall?items[0].h+5:Math.max(...items.map(t=>t.h))/2;let half=cardHalf;
+ u.items=items;u.chips=[];u.rails=[];u.heads=[];
+ const cardHalf=u.tall?Math.max(items[0].h,items[1].h)+5:Math.max(...items.map(t=>t.h))/2;let half=cardHalf;
  const edge={'-1':items[0].x-items[0].w/2,1:items[items.length-1].x+items[items.length-1].w/2+(u.tall?14:0)},deep={'-1':cardHalf,1:cardHalf},seen={'-1':0,1:0};
- const [cw,ch]=mapSizes[0],pitch=ch+8;
+ const IN=22;
  // Nearest person’s stack first: left side reads outward to the left, right side outward to the right.
  const stacks=[...u.stacks.filter(s=>s.side<0).reverse(),...u.stacks.filter(s=>s.side>0)];
  for(const st of stacks){
-  const n=Math.ceil(st.rows.length/mapConfig.stackRows),target=Math.ceil(st.rows.length/n),cols=[[]];
-  for(const r of st.rows){if(cols[cols.length-1].length>=target&&!r.depth)cols.push([]);cols[cols.length-1].push(r)}
-  const widths=cols.map(c=>Math.max(...c.map(r=>r.depth*26+r.cards.length*cw+(r.cards.length-1)*10)));
-  const w=widths.reduce((a,b)=>a+b,0)+16*(cols.length-1),h=Math.max(...cols.map(c=>c.length))*pitch-8,d=st.side;
-  const x0=d>0?edge[1]+44:edge[-1]-44-w,rail=d>0?x0-16:x0+w+16;
-  let cx=x0;
-  cols.forEach((col,ci)=>{
-   col.forEach((r,ri)=>{
-    const y=-h/2+ri*pitch+ch/2;
-    r.cards.forEach((id,j)=>u.chips.push({id,x:cx+r.depth*26+j*(cw+10)+cw/2,y,w:cw,h:ch,size:0,mateOf:j?r.cards[j-1]:'',childOf:!j&&r.depth?col.slice(0,ri).reverse().find(q=>q.depth<r.depth)?.cards[0]||'':''}))
+  // A block is one sibling with spouse and children. The spouse shares the sibling’s chip as a second line.
+  const blocks=[];let headName='';
+  for(const r of st.rows){
+   if(!r.depth||!blocks.length)blocks.push({rows:[],h:0});
+   const b=blocks[blocks.length-1];
+   r.parts=r.cards.map((id,j)=>{
+    const kind=j?'mate':r.depth?'child':'sib',plain=mapPlain(id,kind),c=mapCaption(id);
+    if(plain&&kind==='sib'&&!headName)headName=(c.match(/ of (.+)$/)||c.match(/^(.+)’s /)||[])[1]||'';
+    const spec=mapCard(id,'chip',plain,j>0);
+    return {id,plain,plus:j>0,h:spec.h,w:spec.w,spec}
    });
-   cx+=widths[ci]+16
-  });
+   r.h=r.parts.reduce((t,q)=>t+q.h,0);r.w=Math.max(...r.parts.map(q=>q.w))+r.depth*IN;
+   b.h+=(b.rows.length?6:0)+r.h;b.rows.push(r)
+  }
+  const total=blocks.reduce((t,b)=>t+b.h+8,-8);
+  // Four or more siblings sit in a grid of two columns, and more columns only if a column would grow too tall.
+  const n=Math.min(blocks.length,Math.max(blocks.length>=4?2:1,Math.ceil(total/mapConfig.stackHeight))),cols=[{blocks:[],h:0}];
+  for(const b of blocks){
+   let c=cols[cols.length-1];
+   if(c.blocks.length&&c.h+b.h/2>total/n&&cols.length<n){c={blocks:[],h:0};cols.push(c)}
+   c.h+=(c.blocks.length?8:0)+b.h;c.blocks.push(b)
+  }
+  for(const c of cols)c.w=Math.round(Math.max(...c.blocks.flatMap(b=>b.rows.map(r=>r.w))));
+  const head=headName?'Siblings of '+headName:'',top=head?26:0,d=st.side;
+  const w=Math.max(cols.reduce((t,c)=>t+c.w,0)+12*(cols.length-1),head?mapTextW(head,15,0,700):0),h=Math.max(...cols.map(c=>c.h))+top;
+  const x0=d>0?edge[1]+40:edge[-1]-40-w,rail=d>0?x0-15:x0+w+15;
+  if(head)u.heads.push({text:head,x:x0,y:-h/2+16});
+  let cx=x0;
+  for(const c of cols){
+   let y=-h/2+top;const tops=[];
+   for(const b of c.blocks){
+    for(const r of b.rows){
+     const left=cx+r.depth*IN,wide=c.w-r.depth*IN;
+     const up=r.depth?[...tops].reverse().find(q=>q.depth<r.depth):null;tops.push({depth:r.depth,left,bottom:y+r.h,id:r.cards[0]});
+     r.parts.forEach((q,j)=>{
+      u.chips.push({id:q.id,x:left+wide/2,y:y+q.h/2,w:wide,h:q.h,size:0,chip:1,spec:q.spec,plain:q.plain,plus:q.plus,mateOf:j?r.cards[j-1]:'',childOf:!j&&up?up.id:'',elbow:!j&&up?[up.left+10,up.bottom]:null});
+      y+=q.h
+     });
+     y+=6
+    }
+    y+=2
+   }
+   cx+=c.w+12
+  }
   const owner=items.find(t=>t.id===st.owner),outer=d>0?items[items.length-1]:items[0];
   let under=0;
-  if(owner!==outer||seen[d])under=deep[d]+16+9*seen[d];
+  if(!u.tall&&(owner!==outer||seen[d]))under=deep[d]+16+9*seen[d];
   u.rails.push({owner:st.owner,ids:st.rows.filter(r=>!r.depth).map(r=>r.cards[0]),x0,w,h,rail,under,from:under?owner.x+d*owner.w/4:owner.x+d*owner.w/2,fromY:under?owner.h/2:owner.y||0});
   seen[d]++;deep[d]=Math.max(deep[d],h/2+10,under);edge[d]=d>0?x0+w+12:x0-12;
   half=Math.max(half,h/2+10,under+10)
@@ -429,7 +502,7 @@ function mapMeasure(u){
 // Step 3. Place each unit under its parents. Subtrees pack side by side, generation by generation, and never overlap.
 function mapPlace(u,top){
  mapMeasure(u);
- const ct={},px=[],PAD=40;let acc=null;ct[u.gen]=[-u.L,u.R];
+ const ct={},px=[],PAD=34;let acc=null;ct[u.gen]=[-u.L,u.R];
  u.subs.forEach((sb,i)=>{
   const c=mapPlace(sb.unit,top);let x=0;
   if(acc){x=-Infinity;for(const g in c)if(acc[g])x=Math.max(x,acc[g][1]+PAD-c[g][0]);if(x===-Infinity)x=px[i-1]+320}
@@ -459,10 +532,11 @@ function mapLayout(){
    for(const sb of u.subs)if((lane.above||[]).includes(sb.card))sb.unit.lane=lane
   }
  });
+ mapCrowd={};for(const u of units)if(u.main.length===2)mapCrowd[u.gen]=(mapCrowd[u.gen]||0)+1;
  const trees=[M.root,...M.sides];let acc=null;
  trees.forEach(t=>{
   const c=mapPlace(t,M.top);let x=0;
-  if(acc){x=-Infinity;for(const g in c)if(acc[g])x=Math.max(x,acc[g][1]+40-c[g][0])}
+  if(acc){x=-Infinity;for(const g in c)if(acc[g])x=Math.max(x,acc[g][1]+34-c[g][0])}
   acc=acc||{};t.X=x;
   for(const g in c){const lo=c[g][0]+x,hi=c[g][1]+x;acc[g]=acc[g]?[Math.min(acc[g][0],lo),Math.max(acc[g][1],hi)]:[lo,hi]}
  });
@@ -481,28 +555,29 @@ function mapLayout(){
   const r=runs[l.gen]=runs[l.gen]||[],a=Math.min(l.x1,l.x2)-14,b=Math.max(l.x1,l.x2)+14;
   let k=0;while(r[k]!==undefined&&r[k]>a)k++;r[k]=b;l.k=k
  }
- const band={};let y=230+84;
+ // The title and key sit in the empty bottom-left corner when the two youngest rows leave room there, else on top.
+ const free=Math.min(acc[1]?acc[1][0]:Infinity,acc[2]?acc[2][0]:Infinity)+shift,low=free>1320,head=low?24:200;
+ const band={};let y=head+66;
  for(let g=M.top;g>=1;g--){
-  const gap=g===M.top?0:30+12*(runs[g]||[]).length+20;
-  y+=gap;band[g]={top:y,cy:y+42+H[g]/2,bottom:y+42+H[g]+20,gapTop:y-gap};y=band[g].bottom
+  const gap=g===M.top?0:22+11*(runs[g]||[]).length+14;
+  y+=gap;band[g]={top:y,cy:y+34+H[g]/2,bottom:y+34+H[g]+14,gapTop:y-gap};y=band[g].bottom
  }
- return {M,units,links,band,width:hi-lo+120,height:y+50}
+ return {M,units,links,band,head,low,width:hi-lo+120,height:y+30}
 }
 function renderWhole(){
  const s=canvas;s.replaceChildren();mapPositions={};linksMap=[];
  const pos=mapPositions,ink='#153e37',green='#296854',gold='#a15924',violet='#81506b',blue='#416e8b',grey='#8daaa0';
- const {M,units,links,band,width,height}=mapLayout();
+ const {M,units,links,band,head,low,width,height}=mapLayout();
  mapWidth=Math.round(width);mapOrphans=M.orphans;
- const shifted=id=>{const o=(typeof book==='undefined'?{}:book.placements||{})[id];return o&&(o[0]!==people[id].to||o[1]!==people[id].rel)};
- const caption=id=>!shifted(id)&&mapCaptions[id]||relation(id),lead=id=>people[id].status==='lead';
+ const caption=mapCaption,lead=id=>people[id].status==='lead';
  for(const u of units){
   const cy=band[u.gen].cy;u.Y=cy;
-  for(const t of [...u.items,...u.chips])if(t.id)pos[t.id]={x:u.X+t.x,y:cy+(t.y||0),w:t.w,h:t.h,size:t.size,desc:caption(t.id)}
+  for(const t of [...u.items,...u.chips])if(t.id)pos[t.id]={x:u.X+t.x,y:cy+(t.y||0),w:t.w,h:t.h,size:t.size,desc:caption(t.id),chip:t.chip,spec:t.spec,plus:t.plus}
  }
  // People the chart cannot place from their relationship wait in a row at the foot.
  const perRow=Math.max(1,Math.floor((mapWidth-120)/214));
- mapOrphans.forEach((id,j)=>pos[id]={x:155+j%perRow*214,y:height+64+Math.floor(j/perRow)*66,w:190,h:50,size:0,desc:relation(id)});
- mapHeight=Math.round(height+(mapOrphans.length?70+Math.ceil(mapOrphans.length/perRow)*66:0));
+ mapOrphans.forEach((id,j)=>{const spec=mapCard(id,0);pos[id]={x:155+j%perRow*214,y:height+64+Math.floor(j/perRow)*86,w:200,h:spec.h,size:0,spec,desc:relation(id)}});
+ mapHeight=Math.round(height+(mapOrphans.length?70+Math.ceil(mapOrphans.length/perRow)*86:0));
  s.setAttribute('viewBox',[mapLeft,0,mapWidth,mapHeight].join(' '));
  svgEl('rect',{x:mapLeft,width:mapWidth,height:mapHeight,fill:'#faf8f1'},s);
  function label(x,y,t,color=green,size=18,align='middle',weight=600){
@@ -516,10 +591,10 @@ function renderWhole(){
  for(const lane of mapConfig.lanes){
   const us=units.filter(u=>u.lane===lane);if(!us.length)continue;
   const x0=Math.min(...us.map(u=>u.X+u.box[0])),x1=Math.max(...us.map(u=>u.X+u.box[1])),y1=band[Math.min(...us.map(u=>u.gen))].bottom-8;
-  svgEl('rect',{x:x0,y:230,width:x1-x0,height:y1-230,rx:22,fill:lane.fill,opacity:.5},s);
-  label((x0+x1)/2,266,lane.title,ink,x1-x0<420?19:25,'middle',700);label((x0+x1)/2,294,lane.sub,green,19,'middle',400)
+  svgEl('rect',{x:x0,y:head,width:x1-x0,height:y1-head,rx:22,fill:lane.fill,opacity:.5},s);
+  label((x0+x1)/2,head+30,lane.title,ink,x1-x0<420?19:25,'middle',700);label((x0+x1)/2,head+54,lane.sub,green,19,'middle',400)
  }
- for(let g=M.top;g>=1;g--)label(22,band[g].top+30,g+'  ·  '+(names[g]||(g-3)+'× great-grandparents').toUpperCase(),'#5d7168',19,'start',700).setAttribute('letter-spacing','1.5');
+ for(let g=M.top;g>=1;g--)label(22,band[g].top+27,g+'  ·  '+(names[g]||(g-3)+'× great-grandparents').toUpperCase(),'#5d7168',21,'start',700).setAttribute('letter-spacing','1.5');
  function line(ids,d,type='',width=3.5){
   const el=svgEl('path',{d,fill:'none',stroke:type==='?'?gold:type==='p'?violet:type==='s'?blue:type==='g'?grey:type==='x'?'none':green,'stroke-width':type==='g'?2.5:width,'stroke-dasharray':type==='?'?'10 7':'none','stroke-linecap':'round','stroke-linejoin':'round'},s);
   linksMap.push({ids:ids.map(String),el});return el
@@ -527,9 +602,9 @@ function renderWhole(){
  const arrow=(x,y,color)=>svgEl('path',{d:'M'+(x-7)+' '+(y-11)+'h14l-7 11z',fill:color},s);
  // Parent to child lines. Each runs down from the couple, along its own track between the rows, and into the child.
  for(const l of links){
-  const {p,u,c}=l,b=band[l.gen],y=b.gapTop+30+12*l.k,top=band[p.gen].cy,x2=l.x2,y2=l.side?u.Y+c.y:u.Y+(c.y||0)-c.h/2;
+  const {p,u,c}=l,b=band[l.gen],y=b.gapTop+22+11*l.k,top=band[p.gen].cy,x2=l.x2,y2=l.side?u.Y+c.y:u.Y+(c.y||0)-c.h/2;
   const end=l.side?'V'+y2+'H'+(u.X+c.w/2+3):'V'+(y2-2);
-  if(p.ghost){svgEl('path',{d:'M'+p.X+' '+(top+38)+'V'+y+'H'+x2+end,fill:'none',stroke:grey,'stroke-width':3,'stroke-dasharray':'4 8'},s);continue}
+  if(p.ghost){svgEl('path',{d:'M'+p.X+' '+(top+42)+'V'+y+'H'+x2+end,fill:'none',stroke:grey,'stroke-width':3,'stroke-dasharray':'4 8'},s);continue}
   const weak=p.main.every(lead)||mapConfig.weakParents.includes(c.id);
   const kin=[...p.order.flatMap(x=>M.G.kid[x]||[]),...(M.G.sib[c.id]||[])];
   // A parent almost directly above the child gets a straight line, not a tiny jog.
@@ -548,12 +623,13 @@ function renderWhole(){
   for(const r of u.rails){
    const d=r.under?'M'+(X+r.from)+' '+(Y+r.fromY)+'V'+(Y+r.under)+'H'+(X+r.rail):'M'+(X+r.from)+' '+(Y+r.fromY)+'H'+(X+r.rail);
    svgEl('rect',{x:X+r.x0-8,y:Y-r.h/2-8,width:r.w+16,height:r.h+16,rx:14,fill:'#ffffff',opacity:.55},s);
+   for(const hd of u.heads)if(hd.x===r.x0)label(X+hd.x+2,Y+hd.y,hd.text.toUpperCase(),'#5d7168',14.5,'start',700).setAttribute('letter-spacing','.6');
    line([r.owner,...r.ids],d+'M'+(X+r.rail)+' '+(Y+Math.min(-r.h/2,r.under?0:r.fromY))+'V'+(Y+Math.max(r.h/2,r.under,r.under?0:r.fromY)),'g')
   }
   for(const t of u.chips){
    const x=X+t.x,y=Y+t.y;
-   if(t.mateOf)line([t.mateOf,t.id],'M'+(x-t.w/2-10)+' '+y+'h10',lead(t.id)?'?':'p',4);
-   if(t.childOf){const a=pos[t.childOf];line([t.childOf,t.id],'M'+(a.x-a.w/2+13)+' '+(a.y+a.h/2)+'V'+y+'H'+(x-t.w/2),lead(t.id)?'?':'')}
+   if(t.mateOf)line([t.mateOf,t.id],'M0 0','x');
+   if(t.childOf)line([t.childOf,t.id],'M'+(X+t.elbow[0])+' '+(Y+t.elbow[1])+'V'+y+'H'+(x-t.w/2),lead(t.id)?'?':'',3)
   }
  }
  // Ties that would need a long line get a pair of numbered badges and an entry in the key.
@@ -564,36 +640,47 @@ function renderWhole(){
   for(const k of [a,b])(badges[k]=badges[k]||[]).push([n+1,color]);
   key.push([n+1,color,(text||pos[a].desc)+': '+people[a].name+' and '+people[b].name])
  });
- label(60,92,'THE LANNING FAMILY',ink,50,'start',700);
- label(60,134,'Each row is one generation, oldest at the top. Lines run down from parents to children. Brothers and sisters stack beside their own sibling.',green,23,'start',400);
- let lx=60;
- for(const [t,color,style] of [['Parent to child',green,''],['Partner or spouse',violet,''],['Sibling stack',grey,''],['Possible connection',gold,'10 7']]){
-  svgEl('path',{d:'M'+lx+' 180h70',stroke:color,'stroke-width':5,'stroke-dasharray':style||'none'},s);label(lx+84,188,t,color,22,'start');lx+=120+t.length*12.5
- }
- key.forEach(([n,color,t],j)=>{
-  const x=lx+40,y=188;lx+=70+t.length*11.2;if(lx>mapWidth)return;
-  svgEl('circle',{cx:x,cy:y-7,r:14,fill:'#fffefa',stroke:color,'stroke-width':3},s);label(x,y,n,color,19);label(x+24,y,t,color,21,'start')
+ const hx=low?270:60,hy=low?band[2].top+16:0;
+ label(hx,hy+72,'THE LANNING FAMILY',ink,50,'start',700);
+ const intro=['Each row is one generation, oldest at the top.','Lines run down from parents to children.','Brothers and sisters stack beside their own sibling. A plus marks a spouse.'];
+ if(low)intro.forEach((t,j)=>label(hx,hy+112+j*30,t,green,22,'start',400));else label(hx,112,intro.join(' '),green,22,'start',400);
+ let lx=hx,ly=low?hy+216:162;
+ [['Parent to child',green,''],['Partner or spouse',violet,''],['Sibling stack',grey,''],['Possible connection',gold,'10 7']].forEach(([t,color,style],j)=>{
+  if(low){lx=hx+j%2*360;ly=hy+216+Math.floor(j/2)*36}
+  svgEl('path',{d:'M'+lx+' '+(ly-8)+'h70',stroke:color,'stroke-width':5,'stroke-dasharray':style||'none'},s);label(lx+84,ly,t,color,22,'start');
+  lx+=120+t.length*12.5
+ });
+ if(low){lx=hx;ly+=10}
+ key.forEach(([n,color,t])=>{
+  if(low)ly+=36;else if(lx+60+t.length*11.2>mapWidth){lx=hx;ly+=36}
+  const x=lx+(low?14:40);
+  svgEl('circle',{cx:x,cy:ly-7,r:14,fill:'#fffefa',stroke:color,'stroke-width':3},s);label(x,ly,n,color,19);label(x+24,ly,t,color,21,'start');
+  if(!low)lx+=70+t.length*11.2
  });
  if(mapOrphans.length)label(60,height+18,'Other relatives  •  Select a card to highlight its relative',green,22,'start');
  for(const u of units)if(u.ghost){
   const [a,b]=u.ghost,y=band[u.gen].cy;
-  svgEl('rect',{x:u.X-115,y:y-38,width:230,height:76,rx:13,fill:'none',stroke:grey,'stroke-width':2.5,'stroke-dasharray':'9 7'},s);
-  label(u.X,y-4,a,ink,21);label(u.X,y+22,b,'#526a60',16,'middle',400)
+  svgEl('rect',{x:u.X-125,y:y-42,width:250,height:84,rx:13,fill:'none',stroke:grey,'stroke-width':2.5,'stroke-dasharray':'9 7'},s);
+  label(u.X,y-4,a,ink,24);label(u.X,y+24,b,'#526a60',17,'middle',400)
  }
  const measure=document.createElement('canvas').getContext('2d');
  function textAt(g,t,y,size,font,color,w,weight=400){
   measure.font=weight+' '+size+'px '+font;const width=measure.measureText(t).width;
-  svgEl('text',{x:0,y,fill:color,'text-anchor':'middle','font-family':font,'font-size':size,'font-weight':weight,...(width>w?{textLength:w,lengthAdjust:'spacingAndGlyphs'}:{})},g,t)
+  return svgEl('text',{x:0,y,fill:color,'text-anchor':'middle','font-family':font,'font-size':size,'font-weight':weight,...(width>w?{textLength:w,lengthAdjust:'spacingAndGlyphs'}:{})},g,t)
  }
  for(const [id,a] of Object.entries(pos)){
-  const p=people[id],{x,y,w,h,size,desc}=a,root=size===2,weak=viaLead(id);
+  const p=people[id],{x,y,w,h,size,desc}=a,root=size===2,weak=viaLead(id),T=mapType[a.chip?'chip':size];
   const g=svgEl('g',{'data-id':id,transform:'translate('+x+' '+y+')',tabindex:0,role:'button','aria-label':p.name+' • '+desc,style:'cursor:pointer'},s);
   svgEl('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:size?13:9,fill:root?ink:weak?'#fff1da':size?'#e2efe7':'#fffefa',stroke:weak?gold:root?ink:size?green:grey,'stroke-width':2},g);
   svgEl('title',{},g,p.name+' • '+desc);
-  const c=root?'#ffffff':ink;
-  textAt(g,p.name,size===3?-11:size?-12:-3,size===2?25:size===3?19:size?22:17.5,'Georgia,serif',c,w-18,600);
-  textAt(g,desc,size===3?8:size?12:16,size===3?13.5:size?16:13,'Arial,sans-serif',root?'#e2efe7':weak?gold:green,w-16);
-  if(size)textAt(g,[p.birth,p.death].filter(Boolean).join(' – ')||p.alias.split(' • ')[0]||' ',size===3?26:33,size===3?12.5:13.5,'Arial,sans-serif',root?'#f5d8ac':'#526a60',w-22);
+  const side=a.plus?24:0;
+  // The plus marks a spouse sharing the sibling’s chip.
+  if(a.plus)svgEl('path',{d:'M'+(-w/2+11)+' 0h14m-7 -7v14',stroke:weak?gold:violet,'stroke-width':3.5,'stroke-linecap':'round'},g);
+  let ty=-h/2+T.vpad/2;
+  for(const l of a.spec.lines){
+   ty+=l.lh;
+   textAt(g,l.t,ty-l.lh*.27,l.size,l.serif?'Georgia,serif':'Arial,sans-serif',l.role==='name'?(root?'#ffffff':ink):l.role==='cap'?(root?'#e2efe7':weak?gold:green):root?'#f5d8ac':'#526a60',w-14-side,l.weight||400).setAttribute('x',side/2)
+  }
   (badges[id]||[]).forEach(([n,color],j)=>{
    svgEl('circle',{cx:w/2-4-j*26,cy:-h/2+2,r:12,fill:'#fffefa',stroke:color,'stroke-width':2.5},g);
    svgEl('text',{x:w/2-4-j*26,y:-h/2+8,'text-anchor':'middle','font-family':'Arial,sans-serif','font-size':16,'font-weight':700,fill:color},g,n)
