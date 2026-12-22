@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="c80eceaf650a">
+<meta name="build" content="a93997812a18">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -71,7 +71,7 @@ body.full header,body.full nav{flex:none}
 #map{border:0;background:#faf8f1;overscroll-behavior:contain}
 /* A card grows once the mouse has stopped on it, and shrinks back when the mouse leaves. See growOnRest() in the script. */
 :is(#canvas,#groupView) g[data-id]{transition:scale .2s ease-out}
-:is(#canvas,#groupView) g.big{scale:1.15}
+:is(#canvas,#groupView) g.big{scale:var(--size)}
 @media(prefers-reduced-motion:reduce){:is(#canvas,#groupView) g[data-id]{transition-duration:0s}}
 #map:active{cursor:grabbing}
 #pct{min-width:48px;text-align:center}
@@ -263,20 +263,35 @@ function family(){
     items.forEach(e=>card(list,e))
   }
 }
-// A card grows from its own middle a quarter of a second after the mouse stops moving over it, and stays large until
+// A card grows from its own middle 0.15 seconds after the mouse stops moving over it, and stays large until
 // the mouse leaves or starts to drag the tree. A click leaves its size alone, so a click near the edge cannot miss.
 // A finger does not count, because a tap would leave the card stuck large.
-const restTime=250
+const restTime=150, growth=1.2
 function growOnRest(drawing){
-  for(const g of drawing.querySelectorAll('g[data-id]')){
-    const {e:midX,f:midY}=g.transform.baseVal.getItem(0).matrix
+  const cards=[...drawing.querySelectorAll('g[data-id]')].map(g=>{
+    const {e:x,f:y}=g.transform.baseVal.getItem(0).matrix, box=g.querySelector('rect')
+    return {g,x,y,w:+box.getAttribute('width'),h:+box.getAttribute('height')}
+  })
+  // What a large card must not reach. On the whole tree that is any other card. The family group is packed too closely
+  // for that, so there the large card may lie over the edge of another card, but it stops at the names and headings unless that
+  // would keep it under 15 percent, since a few headings sit right against a card.
+  const keep=drawing===canvas
+    ?cards.map(c=>({g:c.g,left:c.x-c.w/2-2.5,right:c.x+c.w/2+2.5,top:c.y-c.h/2-2.5,bottom:c.y+c.h/2+2.5}))
+    :[...drawing.querySelectorAll('text')].map(text=>{
+      const g=text.closest('g[data-id]'), at=cards.find(c=>c.g===g)||{x:0,y:0}, box=text.getBBox()
+      const line=at.y+ +text.getAttribute('y'), size=+text.getAttribute('font-size')
+      return {g,left:at.x+box.x-1,right:at.x+box.x+box.width+1,top:line-size*.72-1,bottom:line+size*.05+1}
+    })
+  for(const {g,x:midX,y:midY,w,h} of cards){
     g.style.transformOrigin=midX+'px '+midY+'px'
+    const room=keep.filter(o=>o.g!==g).map(o=>2*Math.max(
+      Math.max(o.left-midX,midX-o.right)/(w+5),Math.max(o.top-midY,midY-o.bottom)/(h+5)))
+    g.style.setProperty('--size',Math.max(drawing===canvas?1:1.15,Math.min(growth,...room)))
     let timer=0,x=0,y=0,moved=[]
     const grow=()=>{
-      // Draw any later card that the large one would run into before it, so the large one is on top.
-      const a=g.getBoundingClientRect(),padX=a.width*.09+3,padY=a.height*.09+3,focused=document.activeElement
+      // Draw anything later that the large card would run into before it, so the large card is on top.
+      const a=g.getBoundingClientRect(),padX=a.width*.1+3,padY=a.height*.1+3,focused=document.activeElement
       for(let n=g.nextElementSibling;n;n=n.nextElementSibling){
-        if(!n.matches('g[data-id]'))continue
         const b=n.getBoundingClientRect()
         if(b.top<a.bottom+padY&&b.bottom>a.top-padY&&b.left<a.right+padX&&b.right>a.left-padX)moved.push([n,n.nextSibling])
       }
