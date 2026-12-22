@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="7ad5c729e569">
+<meta name="build" content="3ad5b569c943">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -69,6 +69,12 @@ body.full header,body.full nav{flex:none}
 #canvas{display:block;background:#faf8f1;max-width:none}
 #canvas g:hover rect,#canvas g:focus rect{stroke:#bd7528;stroke-width:5}
 #map{border:0;background:#faf8f1;overscroll-behavior:contain}
+/* A card grows slightly once the mouse has rested on it for half a second, and shrinks back as soon as the mouse leaves. Holding the button down to drag the tree does not count, and touch screens are left out because a tap would leave the card stuck large. */
+@media(hover:hover){
+ :is(#canvas,#groupView) g[data-id]{transition:scale .2s ease-out}
+ :is(#canvas,#groupView):not(:active) g[data-id]:hover{scale:1.06;transition-delay:.5s}
+}
+@media(prefers-reduced-motion:reduce){:is(#canvas,#groupView) g[data-id]{transition-duration:0s}}
 #map:active{cursor:grabbing}
 #pct{min-width:48px;text-align:center}
 #readout{text-align:center;padding:6px;font-size:14px}
@@ -238,6 +244,7 @@ function family(){
   drawing.setAttribute('aria-label','Family group')
   frame.append(drawing)
   const drawn=mapDrawGroup(drawing,current,id=>id===current?(overview=true,render(),highlight(current)):visit(id))
+  growFromMiddle(drawing)
   frame.hidden=!drawn.length
   if(drawn.length){
     // Large enough to read on a phone, where the frame scrolls sideways.
@@ -256,6 +263,23 @@ function family(){
     const list=add(view,'div','group')
     add(list,'h2','',group)
     items.forEach(e=>card(list,e))
+  }
+}
+// Cards grow from their own middle when the mouse rests on them. See the hover rule in the styles.
+function growFromMiddle(drawing){
+  for(const g of drawing.querySelectorAll('g[data-id]')){
+    const {e,f}=g.transform.baseVal.getItem(0).matrix
+    g.style.transformOrigin=e+'px '+f+'px'
+    // In the family view a husband or wife sits right against the card above, and would cover its lower edge.
+    // Draw that next card first while the mouse is here, then put it back so the keyboard order stays the same.
+    let next=null
+    g.addEventListener('pointerenter',()=>{
+      const n=g.nextElementSibling
+      if(!n?.matches('g[data-id]')||n===document.activeElement)return
+      const a=g.getBoundingClientRect(),b=n.getBoundingClientRect()
+      if(b.top<a.bottom+2&&b.bottom>a.top-2&&b.left<a.right+2&&b.right>a.left-2){next=n;g.before(n)}
+    })
+    g.addEventListener('pointerleave',()=>{if(next)g.after(next);next=null})
   }
 }
 const map=$('map'), canvas=$('canvas')
@@ -842,7 +866,7 @@ function fit(){
   map.scrollTo(0,0)
 }
 function reveal(){
-  if(!canvas.childElementCount)renderWhole()
+  if(!canvas.childElementCount){renderWhole();growFromMiddle(canvas)}
   fit()
 }
 $('plus').onclick=()=>scale(zoomMap*1.35)
