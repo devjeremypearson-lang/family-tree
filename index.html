@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="2bde5508a68e">
+<meta name="build" content="820f1cd03174">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -58,11 +58,14 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 .legend{font-size:14px;flex-wrap:wrap;justify-content:center}
 .legend span:before{content:'';display:inline-block;width:32px;border-top:4px var(--style) var(--ink);margin-right:8px;vertical-align:middle}
 .tools{justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
-/* The chart window is exactly the size of the browser window. The controls float over its lower right corner. */
-#overview{position:relative}
+/* With the whole tree open, the page is exactly the size of the browser window and never scrolls. The chart takes all the room under the title and menu, and its controls float over its lower right corner. */
+body.full{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body.full main{flex:1;min-height:0}
+body.full header,body.full nav{flex:none}
+#overview{position:relative;height:100%}
 #dock{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(460px,calc(100vw - 24px));pointer-events:none}
 #dock>*{pointer-events:auto;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-#map{height:100dvh;min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
+#map{height:100%;overflow:auto;touch-action:none;cursor:grab;user-select:none}
 #canvas{display:block;background:#faf8f1;max-width:none}
 #canvas g:hover rect,#canvas g:focus rect{stroke:#bd7528;stroke-width:5}
 #map{border:0;background:#faf8f1;overscroll-behavior:contain}
@@ -101,7 +104,7 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 <main>
 <section id="family" hidden aria-label="Family"></section>
 <section id="overview">
-<div id="dock"><div id="readout" aria-live="polite"></div><div class="tools"><button id="menu" aria-label="Back to the menu at the top of the page">↑ Menu</button><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><span id="pct"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button></div></div>
+<div id="dock"><div id="readout" aria-live="polite"></div><div class="tools"><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><span id="pct"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button></div></div>
 <div id="map" tabindex="0" aria-label="Connected tree"><svg id="canvas" aria-label="The Lanning family tree"></svg></div>
 </section>
 </main>
@@ -736,9 +739,9 @@ function renderWhole(){
   if(!pos[a]||!pos[b])return;
   const color=type==='?'?gold:blue;line([a,b],'M0 0','x');
   if(pos[a].card===pos[b].card)return;
-  const k=key.length+1;
-  for(const i of [a,b])badges.set(pos[i].card,[...(badges.get(pos[i].card)||[]),[k,color]]);
-  key.push([k,color,(text||pos[a].desc)+': '+people[a].name+' and '+people[b].name])
+  const k=key.length+1,said=(text||pos[a].desc)+': '+people[a].name+' and '+people[b].name;
+  for(const i of [a,b])badges.set(pos[i].card,[...(badges.get(pos[i].card)||[]),[k,color,said]]);
+  key.push([k,color,said])
  });
  const hx=low?270:60,hy=low?band[2].top+16:0;
  label(hx,hy+72,'THE LANNING FAMILY',ink,50,'start',700);
@@ -776,9 +779,12 @@ function renderWhole(){
    const el=mapTextAt(g,l.t,ty-l.lh*.27,l.size,l.count?'Arial,sans-serif':'Georgia,serif',l.count?(root?'#f5d8ac':'#526a60'):root?'#ffffff':viaLead(l.id)?gold:ink,w-20,l.count?400:600);
    if(l.count)el.setAttribute('font-style','italic');else el.setAttribute('data-pid',l.id)
   }
-  (badges.get(c)||[]).forEach(([n,color],j)=>{
-   svgEl('circle',{cx:w/2-6-j*36,cy:-h/2+2,r:16,fill:'#fffefa',stroke:color,'stroke-width':3},g);
-   svgEl('text',{x:w/2-6-j*36,y:-h/2+9,'text-anchor':'middle','font-family':'Arial,sans-serif','font-size':20,'font-weight':700,fill:color},g,n)
+  // Hovering over a numbered badge shows its note from the key.
+  (badges.get(c)||[]).forEach(([n,color,said],j)=>{
+   const flag=svgEl('g',{'aria-label':'Note '+n+': '+said},g);
+   svgEl('title',{},flag,n+'. '+said);
+   svgEl('circle',{cx:w/2-6-j*36,cy:-h/2+2,r:16,fill:'#fffefa',stroke:color,'stroke-width':3},flag);
+   svgEl('text',{x:w/2-6-j*36,y:-h/2+9,'text-anchor':'middle','font-family':'Arial,sans-serif','font-size':20,'font-weight':700,fill:color},flag,n)
   });
   // A click on a name picks that person, and anywhere else on the card picks the first person named.
   const who=e=>e&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-pid')||id;
@@ -809,9 +815,10 @@ function paint(id){
     add(info,'button','',people[id].name+' · View family →').onclick=()=>visit(id)
   }else info.textContent='Select a card to highlight it, and select it again to open the family group. Drag to move around the tree.'
 }
-// The chart keeps a clear strip at its foot, as tall as the floating controls, so they never cover a card.
+// Once zoomed in, the chart can scroll a clear strip above the floating controls, so they never cover a card.
+// At Fit all there is no strip and no scrollbar: the controls sit over the empty lower right corner of the chart.
 function strip(){return $('dock').offsetHeight+20}
-function minimum(){return Math.min(map.clientWidth/mapWidth,(map.clientHeight-strip())/mapHeight)}
+function minimum(){return Math.min(map.clientWidth/mapWidth,map.clientHeight/mapHeight)}
 function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
   const next=Math.max(minimum(),Math.min(2,value))
   const ratio=next/zoomMap
@@ -819,7 +826,7 @@ function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
   zoomMap=next
   canvas.style.width=mapWidth*next+'px'
   canvas.style.height=mapHeight*next+'px'
-  canvas.style.marginBottom=strip()+'px'
+  canvas.style.marginBottom=(next>minimum()*1.01?strip():0)+'px'
   $('pct').textContent=Math.round(next*100)+'%'
   map.scrollTo(left,top)
 }
@@ -837,10 +844,7 @@ function fit(){
 function reveal(){
   if(!canvas.childElementCount)renderWhole()
   fit()
-  // Bring the chart window to the top so it fills the browser window.
-  $('overview').scrollIntoView()
 }
-$('menu').onclick=()=>scrollTo({top:0,behavior:'smooth'})
 $('plus').onclick=()=>scale(zoomMap*1.35)
 $('minus').onclick=()=>scale(zoomMap/1.35)
 $('fit').onclick=fit
@@ -908,6 +912,8 @@ function render(){
   document.querySelector('footer').hidden=overview
   $('family').hidden=overview
   $('overview').hidden=!overview
+  // The whole tree fills the window with no page scrollbar. The family view scrolls as an ordinary page.
+  document.body.classList.toggle('full',overview)
   if(overview)reveal()
   else family()
 }
