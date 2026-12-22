@@ -279,14 +279,14 @@ function renderWhole(){
  row(312,[[56,-1040,'Father of Russell',1],[57,-475,'Mother of Russell',1],[58,655,'Father of Julia',1],[59,945,'Mother of Julia',1],[60,1320,'Father of Charles',1],[61,1610,'Mother of Charles',1],[62,2180,'Father of Sadie',1],[63,2490,'Mother of Sadie',1],['R46',2740,'Eliza’s later husband']]);
  const holmesSiblings=['R65','R66','R67','R68','R69','R70','R71'];
  holmesSiblings.forEach((id,j)=>node(id,-1340+j*235,535,j===3?'Sister of Russell':'Brother of Russell'));
- row(687,[['R72',-1340,'Leon’s wife'],['R73',-1105,'Likely wife of Warren'],['R74',-870,'Possible wife of Cecil']]);
+ row(687,[['R72',-1340,'Leon’s wife'],['R73',-1105,'Likely wife of Warren'],['R74',-892,'Possible wife of Cecil']]);
  row(535,[[28,370,'Everett’s father',1],[29,665,'Everett’s mother',1],[30,1410,'Dolly’s father',1],[31,1760,'Dolly’s mother',1],['R42',2460],['R43',2710],['R51',3110],['R52',3350]]);
  for(let i=0;i<6;i++)node('R'+(54+i),935+i%2*215,451+Math.floor(i/2)*84,i?'Sibling of Julia':'Half-brother of Julia');
  node('R60',520,707,'Sister of Julia');
  node('R61',2090,535,'Sadie’s brother');
  node('R77',2140,650,'Dolly’s brother');
  node('R89',-1385,312,'Edward’s brother');
- node('R94',-465,630,'Possible father of Emeline');node('R95',-255,630,'Possible mother of Emeline');node('R96',1622,994,'Likely father of Blanche');node('R97',1622,1070,'Likely mother of Blanche');node('R99',-360,735,'Father of Mary A.');node('R113',-668,637,'Likely father of James N.');node('R114',-668,715,'Likely mother of James N.');node('R98',-150,735,'Mother of Mary A.');node('R92',-45,630,'Father of Charles S.');node('R93',165,630,'Mother of Charles S.');node('R90',60,735,'Father of Thomas Arthur');node('R91',270,735,'Mother of Thomas Arthur');
+ node('R94',-465,630,'Possible father of Emeline');node('R95',-255,630,'Possible mother of Emeline');node('R96',1622,994,'Likely father of Blanche');node('R97',1622,1070,'Likely mother of Blanche');node('R99',-360,735,'Father of Mary A.');node('R113',-668,631,'Likely father of James N.');node('R114',-668,709,'Likely mother of James N.');node('R98',-150,735,'Mother of Mary A.');node('R92',-45,630,'Father of Charles S.');node('R93',165,630,'Mother of Charles S.');node('R90',60,735,'Father of Thomas Arthur');node('R91',270,735,'Mother of Thomas Arthur');
  node('R87',1895,190,'Likely sister of Timothy V.');node('R88',1895,290,'Likely brother of Timothy V.');
  row(420,[['R78',1845,'Charles’s sister'],['R79',2055,'Charles’s sister'],['R80',2292,'Charles’s brother'],['R82',2640,'Charles’s brother'],['R83',2850,'Charles’s sister'],['R84',3060,'Charles’s sister'],['R81',3400,'Harry’s son']]);
  row(707,[['R45',955,'John’s wife'],['R44',1190,'Brother of Charles'],['R40',2730,'Warren’s sister'],['R41',2960,'Warren’s brother']]);
@@ -328,8 +328,8 @@ function renderWhole(){
  family([112,113],[56,'R89'],207);family([114,115],[57],207,true);family([116,117],[58],207,true);family(['R53'],[61],207,true);
  family([124,125],[62],207);for(const [k,y] of [['R87',190],['R88',290]])line([62,k],[[2054,312],[2025,312],[2025,y],[1996,y]],'?');family([126,127],[63],207);pair(63,'R46');
  family([56,57],[28,...holmesSiblings],407);
- pair('R65','R72');pair('R66','R73','?');pair('R67','R74','?');
- line(['R68','R58'],[[-635,572],[-635,600],[-671.5,600],[-671.5,854],[810,854],[810,637],[840,637]],'?');
+ pair('R65','R72');pair('R66','R73','?');line(['R67','R74'],[[-870,572],[-870,649]],'?');
+ line(['R68','R58'],[[-635,572],[-635,582],[-780,582],[-780,762],[-671.5,762],[-671.5,854],[810,854],[810,637],[840,637]],'?');
  label(-284,840,'Likely marriage · 1924',gold);
  family([58,59],[29],398);family([118,119],[59],207,true);
  family([60,61],[30],416);family([62,63],[31],475);
@@ -368,7 +368,7 @@ function renderWhole(){
  pair('R22','R23');pair('R36','R38');pair('R37','R39');
  family(['R75','R47'],[6],1136);pair('R75','R47');pair('R75','R76');
  line([4,'R18'],[[398,1180],[398,1130],[-240,1130],[-240,1094]],'s');line([4,'R19'],[[398,1180],[398,1130],[-30,1130],[-30,1094]],'s');
- pair('R94','R95');line(['R94','R95','R93'],[[-360,630],[-360,586],[165,586],[165,592]],'?');pair('R96','R97');line(['R96','R97','R47'],[[1521,1032],[1500,1032],[1500,1057],[1461,1057]],'?');pair('R99','R98');pair('R113','R114');line(['R113','R114','R99'],[[-567,676],[-513,676],[-513,735],[-461,735]],'?');
+ pair('R94','R95');line(['R94','R95','R93'],[[-360,630],[-360,586],[165,586],[165,592]],'?');pair('R96','R97');line(['R96','R97','R47'],[[1521,1032],[1500,1032],[1500,1057],[1461,1057]],'?');pair('R99','R98');pair('R113','R114');line(['R113','R114','R99'],[[-668,670],[-513,670],[-513,735],[-461,735]],'?');
  line(['R99','R91'],[[-360,697],[-360,689],[-150,689]]);
  line(['R98','R91'],[[-150,697],[-150,689],[270,689],[270,697]]);
  for(const id of hoytSiblings)if(pos[id]){
