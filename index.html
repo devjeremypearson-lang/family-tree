@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="4c0f1a727cfc">
+<meta name="build" content="7e16d8e0fb29">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -46,6 +46,9 @@ small{display:block;font:normal 15px/1.4 system-ui;margin-top:4px}
 .tag{color:var(--ink);font-size:13px;font-weight:600}
 .selected .tag{color:white}
 #more{margin:32px auto 0;border-radius:30px}
+.groupFrame{overflow:auto;max-width:100%;margin:8px auto 0;border:1px solid var(--line);border-radius:12px;background:#faf8f1}
+#groupView{display:block;max-width:none}
+#groupView g:hover rect,#groupView g:focus rect{stroke:#bd7528;stroke-width:5}
 h2{text-align:left;font:600 14px system-ui;letter-spacing:2px;text-transform:uppercase;background:#e9eddf;padding:12px 18px}
 .group{margin:24px auto 0;max-width:840px}
 .group .person{display:flex;align-items:center;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);min-height:70px;gap:14px;padding:14px 18px}
@@ -221,60 +224,32 @@ function family(){
   const view=$('family')
   view.replaceChildren()
   const edges=links[current]
-  const by=group=>edges.filter(e=>e.group===group)
-  const shown=new Set()
-  const lines=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  lines.id='lines'
-  view.append(lines)
-  const connections=[]
-  function place(row,edge){
-    shown.add(edge)
-    connections.push([card(row,edge),edge])
-  }
-  const parents=by('Parents'), partners=by('Partners'), kids=by('Children')
-  if(!mobile.matches && parents.length && parents.length<=3){
-    const row=add(view,'div','row')
-    parents.forEach(e=>place(row,e))
-  }
-  const row=add(view,'div','row')
-  const focus=card(row,{id:current,rel:'In focus'},true)
-  focus.onclick=()=>{overview=true;render();highlight(current)}
-  focus.title='Locate in whole tree'
-  if(!mobile.matches && partners.length===1) place(row,partners[0])
-  if(!mobile.matches && kids.length && kids.length<=3){
-    const bottom=add(view,'div','row')
-    kids.forEach(e=>place(bottom,e))
-  }
-  const extra=edges.filter(e=>!shown.has(e))
-  if(extra.length && !mobile.matches && edges.length>extra.length){
-    const toggle=add(view,'button','',extended?'− Show fewer relatives':'+ Show '+extra.length+' more relative'+(extra.length===1?'':'s'))
-    toggle.id='more'
-    toggle.setAttribute('aria-expanded',extended)
-    toggle.onclick=()=>{extended=!extended;family();$('more').focus({preventScroll:true})}
-    if(!extended) extra.length=0
-  }
+  // The family group: the couple with their marriage line, later partners, and columns of brothers and sisters.
+  if(!mapUnits.length) mapLayout()
+  const frame=add(view,'div','groupFrame')
+  const drawing=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  drawing.id='groupView'
+  drawing.setAttribute('aria-label','Family group')
+  frame.append(drawing)
+  const drawn=mapDrawGroup(drawing,current,id=>id===current?(overview=true,render(),highlight(current)):visit(id))
+  frame.hidden=!drawn.length
+  if(drawn.length){
+    // Large enough to read on a phone, where the frame scrolls sideways.
+    const scale=Math.max(.62,Math.min(1,(frame.clientWidth-2)/drawing.dataset.w))
+    drawing.style.width=drawing.dataset.w*scale+'px'
+    drawing.style.height=drawing.dataset.h*scale+'px'
+    frame.style.width='fit-content'
+    const mark=drawing.querySelector('.selected')
+    if(mark) frame.scrollLeft=mark.getBoundingClientRect().left-frame.getBoundingClientRect().left-frame.clientWidth/2
+  }else card(add(view,'div','row'),{id:current,rel:'In focus'},true)
+  // Everyone else linked to this person is listed underneath.
+  const extra=edges.filter(e=>!drawn.includes(e.id))
   for(const group of ['Parents','Partners','Children','Siblings','Caregivers','Extended family']){
     const items=extra.filter(e=>e.group===group)
     if(!items.length) continue
     const list=add(view,'div','group')
     add(list,'h2','',group)
     items.forEach(e=>card(list,e))
-  }
-  function point(el){
-    const r=el.getBoundingClientRect(), v=view.getBoundingClientRect()
-    return [r.left-v.left+r.width/2,r.top-v.top+r.height/2]
-  }
-  const [x,y]=point(focus)
-  for(const [el,e] of connections){
-    const [a,b]=point(el)
-    const path=document.createElementNS(lines.namespaceURI,'path')
-    const mid=e.group==='Parents'?row.offsetTop-29:row.offsetTop+row.offsetHeight+29
-    path.setAttribute('d',e.group==='Partners'?'M'+x+' '+y+'H'+a:'M'+x+' '+y+'V'+mid+'H'+a+'V'+b)
-    path.setAttribute('stroke',getComputedStyle(el).getPropertyValue('--ink'))
-    path.setAttribute('stroke-dasharray',({memory:'3 5',lead:'9 5'})[e.status]||'none')
-    path.setAttribute('stroke-width',3)
-    path.setAttribute('fill','none')
-    lines.append(path)
   }
 }
 const map=$('map'), canvas=$('canvas')
@@ -312,18 +287,14 @@ const mapConfig={
  weakParents:['58'],
  // Ties between people who sit far apart. Each gets a matching numbered badge instead of a long line.
  ties:[['R68','R58','?','Likely marriage, 1924'],['R22','R24','s','Adopted by Warren']],
- // A stack column taller than this starts another column.
- stackHeight:{1:60,2:60,3:110,4:110,5:260,6:260,7:150},
- // Couples with no later partners stand one above the other from this generation up. Plain couples do so earlier.
- tallFrom:5,tallPlainFrom:4,
- // A generation with fewer couples than this keeps them side by side, which keeps a sparse row short.
- tallMin:3
+ // In the family view, a column of siblings taller than this starts another column.
+ groupStack:330
 };
 function mapRole(rel){
  const r=(rel||'').toLowerCase().replace(/\b(likely|possible|later|earlier)\s+/g,'').replace(/^half-/,'');
  return /^(father|mother|parent)\b/.test(r)?'parent':/^(son|daughter|child)\b/.test(r)?'child':/^(brother|sister|sibling)\b/.test(r)?'sibling':/^(husband|wife|spouse|partner)\b/.test(r)?'partner':'kin'
 }
-// Step 1. Read the profiles into family units: a couple, later partners, and a sibling stack for each of them.
+// Step 1. Read the profiles into family units: a couple, later partners, and the brothers and sisters of each of them.
 function mapModel(){
  const ids=Object.keys(people),G={par:{},kid:{},sib:{},mate:{},kin:{}},link={},genOf={},placed=new Set(),ties=[];
  const add=(k,a,b)=>(G[k][a]=G[k][a]||[]).push(b);
@@ -384,7 +355,7 @@ function mapModel(){
  for(const t of mapConfig.ties)if(placed.has(t[0])&&placed.has(t[1]))ties.push(t);
  return {root,sides,ties,top,G,orphans:ids.filter(id=>!placed.has(id))}
 }
-// Step 2. Measure one unit. x is measured from the point where the couple’s line to their children starts.
+// Card text. x is measured from the point where the couple’s line to their children starts.
 // Card types: 0 later partner, 1 direct ancestor, 2 Jeremy and partner, 3 stacked elder couple. Sizes are font sizes.
 const mapType={
  0:{name:21,cap:14.5,lim:150,min:100,pad:24,vpad:16},
@@ -421,112 +392,124 @@ function mapPlain(id,kind){
  const c=mapCaption(id);
  return kind==='sib'?/^(Brother|Sister|Sibling) of |’s (brother|sister|sibling)$/.test(c):kind==='mate'?/’s (wife|husband|spouse)$|^(Wife|Husband|Spouse) of /.test(c):/’s (son|daughter|child)$|^(Son|Daughter|Child) of /.test(c)
 }
-// One person’s brothers and sisters, sized as a grid of chips. A block is one sibling with spouse and children.
-function mapStack(st,gen){
- const IN=22,blocks=[];let headName='';
- for(const r of st.rows){
-  if(!r.depth||!blocks.length)blocks.push({rows:[],h:0});
-  const b=blocks[blocks.length-1];
-  // The spouse shares the sibling’s chip as a second line.
-  r.parts=r.cards.map((id,j)=>{
-   const kind=j?'mate':r.depth?'child':'sib',plain=mapPlain(id,kind),c=mapCaption(id);
-   if(plain&&kind==='sib'&&!headName)headName=(c.match(/ of (.+)$/)||c.match(/^(.+)’s /)||[])[1]||'';
-   const spec=mapCard(id,'chip',plain,j>0);
-   return {id,plain,plus:j>0,h:spec.h,w:spec.w,spec}
-  });
-  r.h=r.parts.reduce((t,q)=>t+q.h,0);r.w=Math.max(...r.parts.map(q=>q.w))+r.depth*IN;
-  b.h+=(b.rows.length?6:0)+r.h;b.rows.push(r)
- }
- // Several children of one sibling sit side by side under that sibling, which keeps the panel short.
- for(const b of blocks){
-  const kids=b.rows.slice(1);b.flat=kids.length>1&&kids.every(r=>r.depth===1);
-  if(b.flat){b.h=b.rows[0].h+14+Math.max(...kids.map(r=>r.h));b.w=Math.max(b.rows[0].w,IN+kids.reduce((t,r)=>t+r.w-IN+6,-6))}
-  else b.w=Math.max(...b.rows.map(r=>r.w))
- }
- const total=blocks.reduce((t,b)=>t+b.h+8,-8);
- // Two or more siblings sit side by side, and more columns are added only if a column would grow too tall.
- const n=Math.min(blocks.length,Math.max(blocks.length>=2?2:1,Math.ceil(total/(mapConfig.stackHeight[gen]||150)))),cols=[{blocks:[],h:0}];
- for(const b of blocks){
-  let c=cols[cols.length-1];
-  if(c.blocks.length&&c.h+b.h/2>total/n&&cols.length<n){c={blocks:[],h:0};cols.push(c)}
-  c.h+=(c.blocks.length?8:0)+b.h;c.blocks.push(b)
- }
- for(const c of cols)c.w=Math.round(Math.max(...c.blocks.map(b=>b.w)));
- const head=headName?'Siblings of '+headName:'',top=head?26:0;
- return {st,cols,head,top,w:Math.max(cols.reduce((t,c)=>t+c.w,0)+12*(cols.length-1),head?mapTextW(head,15,0,700)+8:0),h:Math.max(...cols.map(c=>c.h))+top}
-}
-let mapCrowd={};
-function mapMeasure(u){
- u.chips=[];u.panels=[];u.heads=[];
- if(u.ghost){u.items=[{ghost:u.ghost,x:0,w:250,h:84}];u.L=u.R=125;u.up=u.down=42;u.dropY=42;return}
- let x=0;const items=[],IN=22;
- u.tall=u.main.length===2&&u.order.length===2&&!u.stacks.length&&(u.gen>=mapConfig.tallFrom&&mapCrowd[u.gen]>=mapConfig.tallMin||u.gen>=mapConfig.tallPlainFrom&&u.gen<mapConfig.tallFrom);
+// The family view draws one unit in full: every person a card, siblings in columns beside their own sibling.
+function mapGroupMeasure(u){
+ if(u.ghost){u.items=[{ghost:u.ghost,x:0,w:250,h:84}];u.L=u.R=125;u.H=84;u.dropY=42;u.chips=[];u.rails=[];u.heads=[];return}
+ let x=0;const items=[];
+ u.tall=false;
  if(u.tall){
   const c=u.main.map(id=>mapCard(id,3)),w=Math.max(c[0].w,c[1].w);
-  u.main.forEach((id,i)=>items.push({id,x:0,y:i?5+c[1].h/2:-5-c[0].h/2,w,h:c[i].h,size:3,spec:c[i]}));
-  u.items=items;u.dropY=items[1].y+items[1].h/2;u.L=w/2;u.R=w/2+14;u.up=c[0].h+5;u.down=c[1].h+5;return
+  u.main.forEach((id,i)=>items.push({id,x:0,y:i?5+c[1].h/2:-5-c[0].h/2,w,h:c[i].h,size:3,spec:c[i]}))
  }
- // A person’s brothers and sisters sit directly under that person, inside one family panel.
- const own={};for(const st of u.stacks)(own[st.owner]=own[st.owner]||[]).push(mapStack(st,u.gen));
- u.order.forEach((id,i)=>{
-  const main=u.main.includes(id),size=main?(u.gen===1?2:u.gen>=mapConfig.tallFrom&&u.order.length===1?3:1):0,spec=mapCard(id,size),stacks=own[id]||[];
-  const w=Math.max(spec.w,...stacks.map(k=>k.w+12)),h=spec.h,prev=items[i-1];
-  if(i)x+=(main&&u.main.includes(u.order[i-1])?30:22)+(stacks.length||prev.stacks.length?14:0);
-  items.push({id,x:x+w/2,w,h,size,spec,stacks});x+=w
+ else u.order.forEach((id,i)=>{
+  const main=u.main.includes(id),size=main?(u.gen===1?2:1):0,spec=mapCard(id,size),w=spec.w,h=spec.h;
+  if(i)x+=main&&u.main.includes(u.order[i-1])?30:22;
+  items.push({id,x:x+w/2,w,h,size,spec});x+=w
  });
  const m=u.main.map(id=>items.find(t=>t.id===id));
  const anchor=m.length===2?(m[0].x+m[0].w/2+m[1].x-m[1].w/2)/2:m[0].x;
- for(const t of items)t.x-=anchor;
- const half=Math.max(...items.map(t=>t.h))/2;let down=half;
- for(const t of items){
-  if(!t.stacks.length)continue;
-  // Cards in a panel share one height so the panels line up.
-  t.h=half*2;
-  let y=half+10;const ids=[];
-  for(const k of t.stacks){
-   const x0=t.x-t.w/2+6;
-   if(k.head)u.heads.push({text:k.head,x:x0,y:y+16});
-   // Columns spread across the panel.
-   const spare=(t.w-12-k.cols.reduce((a,c)=>a+c.w,0)-12*(k.cols.length-1))/k.cols.length;
-   let cx=x0;
-   for(const c of k.cols){
-    c.w+=spare;
-    let cy=y+k.top;const tops=[];
-    for(const b of c.blocks){
-     if(b.flat){
-      const r0=b.rows[0],foot=cy+r0.h;let kx=cx+IN;
-      const pw=Math.min(c.w,Math.max(r0.w,170));
-      r0.parts.forEach((q,j)=>{u.chips.push({id:q.id,x:cx+pw/2,y:cy+q.h/2,w:pw,h:q.h,size:0,chip:1,spec:q.spec,plain:q.plain,plus:q.plus,mateOf:j?r0.cards[j-1]:''});cy+=q.h});
-      cy+=14;
-      for(const r of b.rows.slice(1)){
-       const wide=r.w-IN;let ky=cy;
-       r.parts.forEach((q,j)=>{u.chips.push({id:q.id,x:kx+wide/2,y:ky+q.h/2,w:wide,h:q.h,size:0,chip:1,spec:q.spec,plain:q.plain,plus:q.plus,mateOf:j?r.cards[j-1]:'',childOf:j?'':r0.cards[0],elbow:j?null:[cx+10,foot,foot+7,kx+wide/2,cy]});ky+=q.h});
-       kx+=wide+6
-      }
-      cy+=Math.max(...b.rows.slice(1).map(r=>r.h))+8;continue
-     }
-     for(const r of b.rows){
-      const left=cx+r.depth*IN,wide=c.w-r.depth*IN;
-      const up=r.depth?[...tops].reverse().find(q=>q.depth<r.depth):null;tops.push({depth:r.depth,left,bottom:cy+r.h,id:r.cards[0]});
-      r.parts.forEach((q,j)=>{
-       u.chips.push({id:q.id,x:left+wide/2,y:cy+q.h/2,w:wide,h:q.h,size:0,chip:1,spec:q.spec,plain:q.plain,plus:q.plus,mateOf:j?r.cards[j-1]:'',childOf:!j&&up?up.id:'',elbow:!j&&up?[up.left+10,up.bottom]:null});
-       cy+=q.h
-      });
-      cy+=6
-     }
-     cy+=2
-    }
-    cx+=c.w+12
-   }
-   ids.push(...k.st.rows.filter(r=>!r.depth).map(r=>r.cards[0]));y+=k.h+10
+ for(const t of items)t.x=u.tall?0:t.x-anchor;
+ u.dropY=u.tall?m[1].y+m[1].h/2:m.length===2?0:m[0].h/2;
+ u.items=items;u.chips=[];u.rails=[];u.heads=[];
+ const cardHalf=u.tall?Math.max(items[0].h,items[1].h)+5:Math.max(...items.map(t=>t.h))/2;let half=cardHalf;
+ const edge={'-1':items[0].x-items[0].w/2,1:items[items.length-1].x+items[items.length-1].w/2+(u.tall?14:0)},deep={'-1':cardHalf,1:cardHalf},seen={'-1':0,1:0};
+ const IN=22;
+ // Nearest person’s stack first: left side reads outward to the left, right side outward to the right.
+ const stacks=[...u.stacks.filter(s=>s.side<0).reverse(),...u.stacks.filter(s=>s.side>0)];
+ for(const st of stacks){
+  // A block is one sibling with spouse and children. The spouse shares the sibling’s chip as a second line.
+  const blocks=[];let headName='';
+  for(const r of st.rows){
+   if(!r.depth||!blocks.length)blocks.push({rows:[],h:0});
+   const b=blocks[blocks.length-1];
+   r.parts=r.cards.map((id,j)=>{
+    const kind=j?'mate':r.depth?'child':'sib',plain=mapPlain(id,kind),c=mapCaption(id);
+    if(plain&&kind==='sib'&&!headName)headName=(c.match(/ of (.+)$/)||c.match(/^(.+)’s /)||[])[1]||'';
+    const spec=mapCard(id,'chip',plain,j>0);
+    return {id,plain,plus:j>0,h:spec.h,w:spec.w,spec}
+   });
+   r.h=r.parts.reduce((t,q)=>t+q.h,0);r.w=Math.max(...r.parts.map(q=>q.w))+r.depth*IN;
+   b.h+=(b.rows.length?6:0)+r.h;b.rows.push(r)
   }
-  u.panels.push({owner:t.id,ids,x:t.x-t.w/2-7,y:-half-7,w:t.w+14,h:half+7+y});down=Math.max(down,y)
+  const total=blocks.reduce((t,b)=>t+b.h+8,-8);
+  // Four or more siblings sit in a grid of two columns, and more columns only if a column would grow too tall.
+  const n=Math.min(blocks.length,Math.max(blocks.length>=4?2:1,Math.ceil(total/mapConfig.groupStack))),cols=[{blocks:[],h:0}];
+  for(const b of blocks){
+   let c=cols[cols.length-1];
+   if(c.blocks.length&&c.h+b.h/2>total/n&&cols.length<n){c={blocks:[],h:0};cols.push(c)}
+   c.h+=(c.blocks.length?8:0)+b.h;c.blocks.push(b)
+  }
+  for(const c of cols)c.w=Math.round(Math.max(...c.blocks.flatMap(b=>b.rows.map(r=>r.w))));
+  const head=headName?'Siblings of '+headName:'',top=head?26:0,d=st.side;
+  const w=Math.max(cols.reduce((t,c)=>t+c.w,0)+12*(cols.length-1),head?mapTextW(head,15,0,700):0),h=Math.max(...cols.map(c=>c.h))+top;
+  const x0=d>0?edge[1]+40:edge[-1]-40-w,rail=d>0?x0-15:x0+w+15;
+  if(head)u.heads.push({text:head,x:x0,y:-h/2+16});
+  let cx=x0;
+  for(const c of cols){
+   let y=-h/2+top;const tops=[];
+   for(const b of c.blocks){
+    for(const r of b.rows){
+     const left=cx+r.depth*IN,wide=c.w-r.depth*IN;
+     const up=r.depth?[...tops].reverse().find(q=>q.depth<r.depth):null;tops.push({depth:r.depth,left,bottom:y+r.h,id:r.cards[0]});
+     r.parts.forEach((q,j)=>{
+      u.chips.push({id:q.id,x:left+wide/2,y:y+q.h/2,w:wide,h:q.h,size:0,chip:1,spec:q.spec,plain:q.plain,plus:q.plus,mateOf:j?r.cards[j-1]:'',childOf:!j&&up?up.id:'',elbow:!j&&up?[up.left+10,up.bottom]:null});
+      y+=q.h
+     });
+     y+=6
+    }
+    y+=2
+   }
+   cx+=c.w+12
+  }
+  const owner=items.find(t=>t.id===st.owner),outer=d>0?items[items.length-1]:items[0];
+  let under=0;
+  if(!u.tall&&(owner!==outer||seen[d]))under=deep[d]+16+9*seen[d];
+  u.rails.push({owner:st.owner,ids:st.rows.filter(r=>!r.depth).map(r=>r.cards[0]),x0,w,h,rail,under,from:under?owner.x+d*owner.w/4:owner.x+d*owner.w/2,fromY:under?owner.h/2:owner.y||0});
+  seen[d]++;deep[d]=Math.max(deep[d],h/2+10,under);edge[d]=d>0?x0+w+12:x0-12;
+  half=Math.max(half,h/2+10,under+10)
  }
- // A lone ancestor’s line leaves from the foot of the panel, so it never crosses the siblings.
- const solo=m.length===1&&m[0].stacks.length;
- u.dropY=m.length===2?0:solo?u.panels.find(q=>q.owner===m[0].id).y+u.panels.find(q=>q.owner===m[0].id).h:m[0].h/2;
- u.items=items;const any=u.panels.length?7:0;
- u.L=-(items[0].x-items[0].w/2)+any;u.R=items[items.length-1].x+items[items.length-1].w/2+any;u.up=half+any;u.down=down+any
+ u.L=-edge[-1];u.R=edge[1];u.H=half*2
+}
+let mapUnits=[];
+// One card on the whole tree: the names in large type, then one small line that counts everyone folded into the card.
+function mapUnitCard(named,count,kind,gen){
+ // Long names break into two lines, which keeps cards narrow and the type large.
+ const size=kind==='main'?(gen===1?48:42):36,lines=[];
+ named.forEach((id,k)=>mapWrap(people[id].name,size,1,600,size*7.6).forEach((t,j)=>lines.push({id,t,size,lh:size*1.16+(k&&!j?10:0)})));
+ const wide=Math.max(...lines.map(l=>mapTextW(l.t,l.size,1,600)));
+ if(count)mapWrap(count,24,0,400,Math.max(wide,250)).forEach((t,j)=>lines.push({t,size:24,lh:j?30:44,count:1}));
+ const w=Math.round(Math.max(210,...lines.map(l=>l.count?mapTextW(l.t,l.size,0,400):mapTextW(l.t,l.size,1,600)))+46);
+ return {named,kind,lines,count,w,h:Math.round(lines.reduce((t,l)=>t+l.lh,0)+36)}
+}
+// Step 2. Measure one unit. A couple, their later partners and all their brothers and sisters share one card.
+// A later partner who brings parents or siblings of their own gets a card beside it.
+function mapMeasure(u){
+ if(u.ghost){u.items=[{ghost:u.ghost,x:0,w:320,h:112}];u.cards=[];u.L=u.R=160;u.up=u.down=56;u.dropY=56;return}
+ const heavy=id=>u.subs.some(s=>s.card===id)||u.stacks.some(s=>s.owner===id);
+ const i0=u.order.indexOf(u.main[0]),i1=u.order.indexOf(u.main[u.main.length-1]);
+ const main={named:[...u.main],folded:[]},left=[],right=[];
+ let at=main;
+ for(let i=i0-1;i>=0;i--){const id=u.order[i];if(heavy(id)){at={named:[id],folded:[]};left.unshift(at)}else if(at===main)main.folded.push(id);else at.named.push(id)}
+ at=main;
+ for(let i=i1+1;i<u.order.length;i++){const id=u.order[i];if(heavy(id)){at={named:[id],folded:[]};right.push(at)}else if(at===main)main.folded.push(id);else at.named.push(id)}
+ const build=(c,kind)=>{
+  const owners=[...c.named,...c.folded],stacks=u.stacks.filter(s=>owners.includes(s.owner));
+  const heads=stacks.flatMap(s=>s.rows.filter(r=>!r.depth)),counts=c.named.map(id=>stacks.filter(s=>s.owner===id).reduce((t,s)=>t+s.rows.filter(r=>!r.depth).length,0)).filter(Boolean);
+  const total=counts.reduce((a,b)=>a+b,0),kin=heads.some(r=>/^R/.test(r.cards[0])&&mapRole(people[r.cards[0]].rel)==='kin');
+  const families=stacks.some(s=>s.rows.some(r=>r.depth||r.cards.length>1));
+  let text=total?'+ '+counts.join(' and ')+' '+(kin?'relative':'sibling')+(total===1?'':'s')+(families?(total===1?' and family':' and families'):''):'';
+  for(const id of c.folded){const t=mapCaption(id),m=t.match(/’s (.+)$/);text+=(text?', ':'+ ')+(m?m[1]:t.replace(/ of .+$/,'').toLowerCase())}
+  return Object.assign(c,mapUnitCard(c.named,text,kind,u.gen),{members:[...owners,...stacks.flatMap(s=>s.rows.flatMap(r=>r.cards))]})
+ };
+ build(main,'main');left.forEach(c=>build(c,'side'));right.forEach(c=>build(c,'side'));
+ main.x=0;let x=-main.w/2;
+ for(const c of [...left].reverse()){x-=54+c.w;c.x=x+c.w/2}
+ u.L=-x;x=main.w/2;
+ for(const c of right){c.x=x+54+c.w/2;x+=54+c.w}
+ u.R=x;u.cards=[...left,main,...right];
+ // Each named person has a point on the top edge where the line from their parents arrives.
+ u.items=u.cards.flatMap(c=>c.named.map((id,k)=>({id,card:c,x:c.x+(c.named.length>1?((k+.5)/c.named.length-.5)*c.w*.56:0)})));
+ u.up=u.down=Math.max(...u.cards.map(c=>c.h))/2;u.dropY=main.h/2
 }
 // Step 3. Place each unit under its parents. Subtrees pack side by side, generation by generation, and never overlap.
 function mapPlace(u,top){
@@ -561,7 +544,7 @@ function mapLayout(){
    for(const sb of u.subs)if((lane.above||[]).includes(sb.card))sb.unit.lane=lane
   }
  });
- mapCrowd={};for(const u of units)if(u.main.length===2)mapCrowd[u.gen]=(mapCrowd[u.gen]||0)+1;
+ mapUnits=units;
  const trees=[M.root,...M.sides];let acc=null;
  trees.forEach(t=>{
   const c=mapPlace(t,M.top);let x=0;
@@ -574,40 +557,111 @@ function mapLayout(){
  let lo=Infinity,hi=-Infinity;for(const g in acc){lo=Math.min(lo,acc[g][0]);hi=Math.max(hi,acc[g][1])}
  const shift=60-lo;for(const u of units)u.X+=shift;
  // Rows. Each generation is as tall as its tallest unit, and the gap above it grows with the lines that cross it.
- // Units hang from the top of their row, so a tall panel and a stacked couple share the row without wasting height.
  const Hi={},runs={};for(const u of units)Hi[u.gen]=Math.max(Hi[u.gen]||0,u.up+u.down);
  const links=[];
  for(const u of units)for(const sb of u.subs){
   const p=sb.unit,c=u.items.find(t=>t.id===sb.card);
-  const side=u.tall&&c.id===u.main[1];links.push({gen:u.gen,p,u,c,side,x1:p.X,x2:u.X+c.x+(side?c.w/2+20:0)})
+  links.push({gen:u.gen,p,u,c,x1:p.X,x2:u.X+c.x})
  }
  for(const l of links.sort((a,b)=>Math.min(a.x1,a.x2)-Math.min(b.x1,b.x2))){
   const r=runs[l.gen]=runs[l.gen]||[],a=Math.min(l.x1,l.x2)-14,b=Math.max(l.x1,l.x2)+14;
   let k=0;while(r[k]!==undefined&&r[k]>a)k++;r[k]=b;l.k=k
  }
  // The title and key sit in the empty bottom-left corner when the two youngest rows leave room there, else on top.
- const free=Math.min(acc[1]?acc[1][0]:Infinity,acc[2]?acc[2][0]:Infinity)+shift,low=free>1320,head=low?24:200;
+ const free=Math.min(acc[1]?acc[1][0]:Infinity,acc[2]?acc[2][0]:Infinity)+shift,low=free>1100,head=low?24:200;
  const band={};let y=head+66;
  for(let g=M.top;g>=1;g--){
-  const gap=g===M.top?0:16+11*(runs[g]||[]).length+12;
-  y+=gap;band[g]={top:y,bottom:y+30+Hi[g]+8,gapTop:y-gap};y=band[g].bottom
+  const gap=g===M.top?0:20+14*(runs[g]||[]).length+18;
+  y+=gap;band[g]={top:y,mid:y+34+Hi[g]/2,bottom:y+34+Hi[g]+12,gapTop:y-gap};y=band[g].bottom
  }
- for(const u of units)u.Y=band[u.gen].top+30+u.up;
+ for(const u of units)u.Y=band[u.gen].mid;
  return {M,units,links,band,head,low,width:hi-lo+120,height:y+30}
+}
+function mapUnitOf(id){return mapUnits.find(u=>!u.ghost&&(u.order.includes(id)||u.stacks.some(k=>k.rows.some(r=>r.cards.includes(id)))))}
+function mapTextAt(g,t,y,size,font,color,w,weight=400){
+ const width=mapTextW(t,size,/Georgia/.test(font),weight)/1.06;
+ return svgEl('text',{x:0,y,fill:color,'text-anchor':'middle','font-family':font,'font-size':size,'font-weight':weight,...(width>w?{textLength:w,lengthAdjust:'spacingAndGlyphs'}:{})},g,t)
+}
+// The family group of one person: the couple with their marriage line, later partners, and columns of brothers and sisters.
+// `pick` is called with a person’s id when their card is chosen. Returns the ids drawn.
+function mapDrawGroup(s,id,pick){
+ s.replaceChildren();
+ const u0=mapUnitOf(id);if(!u0){s.setAttribute('viewBox','0 0 10 10');s.style.display='none';return []}
+ s.style.display='block';
+ const ink='#153e37',green='#296854',gold='#a15924',violet='#81506b',grey='#8daaa0',lead=i=>people[i].status==='lead';
+ const u={...u0};mapGroupMeasure(u);
+ const down=mapUnits.find(v=>v.subs.some(k=>k.unit===u0)),ups=u0.subs.filter(k=>u.items.some(t=>t.id===k.card));
+ const X=u.L+30,top=ups.length?44+26*Math.min(ups.length,2):22,Y=top+u.H/2,W=Math.round(u.L+u.R+60),H=Math.round(Y+u.H/2+(down?64:22));
+ s.setAttribute('viewBox','0 0 '+W+' '+H);s.dataset.w=W;s.dataset.h=H;
+ svgEl('rect',{width:W,height:H,fill:'#faf8f1',rx:12},s);
+ const path=(d,color,dash,width=3.5)=>svgEl('path',{d,fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':dash||'none','stroke-linecap':'round','stroke-linejoin':'round'},s);
+ // Labels are drawn last, on a plain ground, so no line runs through their text.
+ const notes=[],note=(x,y,t,to)=>notes.push([x,y,t,to]),write=(x,y,t,to)=>{
+  const half=mapTextW(t,17,0,600)/2+8;x=Math.max(half+4,Math.min(W-half-4,x));
+  svgEl('rect',{x:x-half,y:y-18,width:half*2,height:25,rx:6,fill:'#faf8f1'},s);
+  const el=svgEl('text',{x,y,'text-anchor':'middle',fill:green,'font-family':'Arial,sans-serif','font-size':17,'font-weight':600},s,t);
+  if(to){el.style.cursor='pointer';el.setAttribute('text-decoration','underline');el.setAttribute('tabindex',0);el.setAttribute('role','link');el.onclick=()=>pick(to);el.onkeydown=e=>{if(e.key==='Enter')pick(to)}}
+ };
+ // Where each person’s parents are, and where the couple’s line leads.
+ ups.forEach((k,j)=>{
+  const t=u.items.find(q=>q.id===k.card),y=Y-t.h/2,ly=top-18-26*(j%2)*(ups.length>1?1:0);
+  path('M'+(X+t.x)+' '+y+'V'+(ly+8),k.unit.ghost?grey:green,k.unit.ghost?'4 8':'');
+  note(X+t.x,ly,k.unit.ghost?k.unit.ghost.join(': '):'Parents: '+k.unit.main.map(i=>people[i].name).join(' and '),k.unit.ghost?'':k.unit.main[0])
+ });
+ if(down){
+  const k=down.subs.find(q=>q.unit===u0);
+  path('M'+X+' '+(Y+u.dropY)+'V'+(H-34),green,'');note(X,H-14,'Child: '+people[k.card].name,k.card)
+ }
+ // Marriage lines.
+ u.items.forEach((t,i)=>{
+  if(!i)return;const a=u.items[i-1],both=u.main.includes(a.id)&&u.main.includes(t.id),extra=u.main.includes(a.id)?t.id:a.id;
+  const weak=both?u.main.some(lead):lead(extra);path('M'+(X+a.x+a.w/2)+' '+Y+'H'+(X+t.x-t.w/2),weak?gold:violet,weak?'10 7':'',4.5)
+ });
+ // Each column of brothers and sisters is tied to its own sibling by one bracket.
+ for(const r of u.rails){
+  const d=r.under?'M'+(X+r.from)+' '+(Y+r.fromY)+'V'+(Y+r.under)+'H'+(X+r.rail):'M'+(X+r.from)+' '+(Y+r.fromY)+'H'+(X+r.rail);
+  svgEl('rect',{x:X+r.x0-8,y:Y-r.h/2-8,width:r.w+16,height:r.h+16,rx:14,fill:'#ffffff',opacity:.6},s);
+  path(d+'M'+(X+r.rail)+' '+(Y+Math.min(-r.h/2,r.under?0:r.fromY))+'V'+(Y+Math.max(r.h/2,r.under,r.under?0:r.fromY)),grey,'',2.5)
+ }
+ for(const hd of u.heads)svgEl('text',{x:X+hd.x+2,y:Y+hd.y,fill:'#5d7168','font-family':'Arial,sans-serif','font-size':14.5,'font-weight':700,'letter-spacing':'.6'},s,hd.text.toUpperCase());
+ for(const t of u.chips)if(t.childOf)path('M'+(X+t.elbow[0])+' '+(Y+t.elbow[1])+'V'+(Y+t.y)+'H'+(X+t.x-t.w/2),lead(t.id)?gold:green,lead(t.id)?'10 7':'',3);
+ const drawn=[];
+ for(const a of [...u.items,...u.chips]){
+  const i=a.id,p=people[i],w=a.w,h=a.h,size=a.size,root=i==='1',weak=viaLead(i),desc=mapCaption(i);drawn.push(i);
+  const g=svgEl('g',{'data-id':i,transform:'translate('+(X+a.x)+' '+(Y+(a.y||0))+')',tabindex:0,role:'button','aria-label':p.name+' • '+desc,style:'cursor:pointer'},s);
+  if(i===id)g.setAttribute('class','selected');
+  svgEl('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:size?13:9,fill:root?ink:weak?'#fff1da':size?'#e2efe7':'#fffefa',stroke:i===id?'#bd7528':weak?gold:root?ink:size?green:grey,'stroke-width':i===id?5:2},g);
+  svgEl('title',{},g,p.name+' • '+desc);
+  const side=a.plus?24:0;
+  // The plus marks a spouse sharing the sibling’s chip.
+  if(a.plus)svgEl('path',{d:'M'+(-w/2+11)+' 0h14m-7 -7v14',stroke:weak?gold:violet,'stroke-width':3.5,'stroke-linecap':'round'},g);
+  let ty=-a.spec.lines.reduce((t,l)=>t+l.lh,0)/2;
+  for(const l of a.spec.lines){
+   ty+=l.lh;
+   mapTextAt(g,l.t,ty-l.lh*.27,l.size,l.serif?'Georgia,serif':'Arial,sans-serif',l.role==='name'?(root?'#ffffff':ink):l.role==='cap'?(root?'#e2efe7':weak?gold:green):root?'#f5d8ac':'#526a60',w-14-side,l.weight||400).setAttribute('x',side/2)
+  }
+  // Listeners, not onclick: share.py cuts the public chart code at the first line that starts with g.onclick.
+  g.addEventListener('click',()=>pick(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}})
+ }
+ for(const n of notes)write(...n);
+ return drawn
 }
 function renderWhole(){
  const s=canvas;s.replaceChildren();mapPositions={};linksMap=[];
  const pos=mapPositions,ink='#153e37',green='#296854',gold='#a15924',violet='#81506b',blue='#416e8b',grey='#8daaa0';
  const {M,units,links,band,head,low,width,height}=mapLayout();
  mapWidth=Math.round(width);mapOrphans=M.orphans;
- const caption=mapCaption,lead=id=>people[id].status==='lead';
- for(const u of units){
-  const cy=u.Y;
-  for(const t of [...u.items,...u.chips])if(t.id)pos[t.id]={x:u.X+t.x,y:cy+(t.y||0),w:t.w,h:t.h,size:t.size,desc:caption(t.id),chip:t.chip,spec:t.spec,plus:t.plus}
+ const lead=id=>people[id].status==='lead',cards=[];
+ for(const u of units)for(const c of u.cards){
+  c.X=u.X+c.x;c.Y=u.Y;c.gen=u.gen;cards.push(c);
+  for(const id of c.members)pos[id]={x:c.X,y:c.Y,w:c.w,h:c.h,desc:mapCaption(id),card:c}
  }
  // People the chart cannot place from their relationship wait in a row at the foot.
- const perRow=Math.max(1,Math.floor((mapWidth-120)/214));
- mapOrphans.forEach((id,j)=>{const spec=mapCard(id,0);pos[id]={x:155+j%perRow*214,y:height+64+Math.floor(j/perRow)*86,w:200,h:spec.h,size:0,spec,desc:relation(id)}});
+ const perRow=Math.max(1,Math.floor((mapWidth-120)/300));
+ mapOrphans.forEach((id,j)=>{
+  const c=Object.assign(mapUnitCard([id],'','side',0),{members:[id],X:210+j%perRow*300,Y:height+64+Math.floor(j/perRow)*86,gen:0});
+  cards.push(c);pos[id]={x:c.X,y:c.Y,w:c.w,h:c.h,desc:relation(id),card:c}
+ });
  mapHeight=Math.round(height+(mapOrphans.length?70+Math.ceil(mapOrphans.length/perRow)*86:0));
  s.setAttribute('viewBox',[mapLeft,0,mapWidth,mapHeight].join(' '));
  svgEl('rect',{x:mapLeft,width:mapWidth,height:mapHeight,fill:'#faf8f1'},s);
@@ -623,9 +677,9 @@ function renderWhole(){
   const us=units.filter(u=>u.lane===lane);if(!us.length)continue;
   const x0=Math.min(...us.map(u=>u.X+u.box[0])),x1=Math.max(...us.map(u=>u.X+u.box[1])),y1=band[Math.min(...us.map(u=>u.gen))].bottom-8;
   svgEl('rect',{x:x0,y:head,width:x1-x0,height:y1-head,rx:22,fill:lane.fill,opacity:.5},s);
-  label((x0+x1)/2,head+30,lane.title,ink,x1-x0<420?19:25,'middle',700);label((x0+x1)/2,head+54,lane.sub,green,19,'middle',400)
+  label((x0+x1)/2,head+30,lane.title,ink,x1-x0<520?20:28,'middle',700);label((x0+x1)/2,head+58,lane.sub,green,x1-x0<520?18:22,'middle',400)
  }
- for(let g=M.top;g>=1;g--)label(22,band[g].top+25,g+'  ·  '+(names[g]||(g-3)+'× great-grandparents').toUpperCase(),'#5d7168',21,'start',700).setAttribute('letter-spacing','1.5');
+ for(let g=M.top;g>=1;g--)label(22,band[g].top+25,g+'  ·  '+(names[g]||(g-3)+'× great-grandparents').toUpperCase(),'#5d7168',22,'start',700).setAttribute('letter-spacing','1.5');
  function line(ids,d,type='',width=3.5){
   const el=svgEl('path',{d,fill:'none',stroke:type==='?'?gold:type==='p'?violet:type==='s'?blue:type==='g'?grey:type==='x'?'none':green,'stroke-width':type==='g'?2.5:width,'stroke-dasharray':type==='?'?'10 7':'none','stroke-linecap':'round','stroke-linejoin':'round'},s);
   linksMap.push({ids:ids.map(String),el});return el
@@ -633,46 +687,34 @@ function renderWhole(){
  const arrow=(x,y,color)=>svgEl('path',{d:'M'+(x-7)+' '+(y-11)+'h14l-7 11z',fill:color},s);
  // Parent to child lines. Each runs down from the couple, along its own track between the rows, and into the child.
  for(const l of links){
-  const {p,u,c}=l,b=band[l.gen],y=b.gapTop+16+11*l.k,top=p.Y,x2=l.x2,y2=l.side?u.Y+c.y:u.Y+(c.y||0)-c.h/2;
-  const end=l.side?'V'+y2+'H'+(u.X+c.w/2+3):'V'+(y2-2);
-  if(p.ghost){svgEl('path',{d:'M'+p.X+' '+(top+42)+'V'+y+'H'+x2+end,fill:'none',stroke:grey,'stroke-width':3,'stroke-dasharray':'4 8'},s);continue}
+  const {p,u,c}=l,b=band[l.gen],y=b.gapTop+20+14*l.k,top=p.Y,x2=l.x2,y2=u.Y-c.card.h/2;
+  if(p.ghost){svgEl('path',{d:'M'+p.X+' '+(top+56)+'V'+y+'H'+x2+'V'+(y2-2),fill:'none',stroke:grey,'stroke-width':3,'stroke-dasharray':'4 8'},s);continue}
   const weak=p.main.every(lead)||mapConfig.weakParents.includes(c.id);
-  const kin=[...p.order.flatMap(x=>M.G.kid[x]||[]),...(M.G.sib[c.id]||[])];
   // A parent almost directly above the child gets a straight line, not a tiny jog.
-  line([...p.main,c.id,...kin],'M'+(Math.abs(p.X-x2)<16?x2:p.X)+' '+(top+p.dropY)+'V'+y+'H'+x2+end,weak?'?':'');
-  if(l.side)svgEl('path',{d:'M'+(u.X+c.w/2+12)+' '+(y2-7)+'v14l-11 -7z',fill:weak?gold:green},s);else arrow(x2,y2,weak?gold:green)
+  line([...p.main,c.id],'M'+(Math.abs(p.X-x2)<16?x2:p.X)+' '+(top+p.dropY)+'V'+y+'H'+x2+'V'+(y2-2),weak?'?':'');
+  arrow(x2,y2,weak?gold:green)
  }
  for(const u of units){
-  if(u.ghost)continue;
-  const X=u.X,Y=u.Y;
-  // Partners sit side by side, joined by one short line.
-  u.items.forEach((t,i)=>{
-   if(!i)return;const a=u.items[i-1],both=u.main.includes(a.id)&&u.main.includes(t.id),extra=u.main.includes(a.id)?t.id:a.id;
-   line([a.id,t.id],u.tall?'M'+X+' '+(Y-5)+'v10':'M'+(X+a.x+a.w/2)+' '+Y+'H'+(X+t.x-t.w/2),(both?u.main.some(lead):lead(extra))?'?':'p')
-  });
-  // A family panel holds one person and that person’s brothers and sisters.
-  for(const r of u.panels){
-   svgEl('rect',{x:X+r.x,y:Y+r.y,width:r.w,height:r.h,rx:18,fill:'#ffffff',opacity:.6,stroke:grey,'stroke-width':2},s);
-   line([r.owner,...r.ids],'M0 0','x')
-  }
-  for(const hd of u.heads)label(X+hd.x+2,Y+hd.y,hd.text.toUpperCase(),'#5d7168',14.5,'start',700).setAttribute('letter-spacing','.6');
-  for(const t of u.chips){
-   const x=X+t.x,y=Y+t.y;
-   if(t.mateOf)line([t.mateOf,t.id],'M0 0','x');
-   if(t.childOf)line([t.childOf,t.id],'M'+(X+t.elbow[0])+' '+(Y+t.elbow[1])+(t.elbow.length>2?'V'+(Y+t.elbow[2])+'H'+(X+t.elbow[3])+'V'+(Y+t.elbow[4]):'V'+y+'H'+(x-t.w/2)),lead(t.id)?'?':'',3)
-  }
+  // A later partner with a family of their own sits beside the couple, joined by one short line.
+  u.cards.forEach((c,i)=>{
+   line(c.members,'M0 0','x');
+   if(!i)return;const a=u.cards[i-1],extra=a.kind==='main'?c:a;
+   line([...a.named,...c.named],'M'+(a.X+a.w/2)+' '+u.Y+'H'+(c.X-c.w/2),lead(extra.named[0])?'?':'p',4.5)
+  })
  }
  // Ties that would need a long line get a pair of numbered badges and an entry in the key.
- const badges={},key=[];
+ const badges=new Map(),key=[];
  M.ties.forEach(([a,b,type,text],n)=>{
   if(!pos[a]||!pos[b])return;
   const color=type==='?'?gold:blue;line([a,b],'M0 0','x');
-  for(const k of [a,b])(badges[k]=badges[k]||[]).push([n+1,color]);
-  key.push([n+1,color,(text||pos[a].desc)+': '+people[a].name+' and '+people[b].name])
+  if(pos[a].card===pos[b].card)return;
+  const k=key.length+1;
+  for(const i of [a,b])badges.set(pos[i].card,[...(badges.get(pos[i].card)||[]),[k,color]]);
+  key.push([k,color,(text||pos[a].desc)+': '+people[a].name+' and '+people[b].name])
  });
  const hx=low?270:60,hy=low?band[2].top+16:0;
  label(hx,hy+72,'THE LANNING FAMILY',ink,50,'start',700);
- const intro=['Each row is one generation, oldest at the top.','Lines run down from parents to children.','Brothers and sisters sit in one panel under their own sibling. A plus marks a spouse.'];
+ const intro=['Each card is a couple, and each row is one generation.','The small line counts their brothers and sisters.','Select a card twice to open its family group.'];
  if(low)intro.forEach((t,j)=>label(hx,hy+112+j*30,t,green,22,'start',400));else label(hx,112,intro.join(' '),green,22,'start',400);
  let lx=hx,ly=low?hy+216:162;
  [['Parent to child',green,''],['Partner or spouse',violet,''],['Possible connection',gold,'10 7']].forEach(([t,color,style],j)=>{
@@ -690,33 +732,28 @@ function renderWhole(){
  if(mapOrphans.length)label(60,height+18,'Other relatives  •  Select a card to highlight its relative',green,22,'start');
  for(const u of units)if(u.ghost){
   const [a,b]=u.ghost,y=u.Y;
-  svgEl('rect',{x:u.X-125,y:y-42,width:250,height:84,rx:13,fill:'none',stroke:grey,'stroke-width':2.5,'stroke-dasharray':'9 7'},s);
-  label(u.X,y-4,a,ink,24);label(u.X,y+24,b,'#526a60',17,'middle',400)
+  svgEl('rect',{x:u.X-160,y:y-56,width:320,height:112,rx:14,fill:'none',stroke:grey,'stroke-width':2.5,'stroke-dasharray':'9 7'},s);
+  label(u.X,y-6,a,ink,34);label(u.X,y+32,b,'#526a60',24,'middle',400)
  }
- const measure=document.createElement('canvas').getContext('2d');
- function textAt(g,t,y,size,font,color,w,weight=400){
-  measure.font=weight+' '+size+'px '+font;const width=measure.measureText(t).width;
-  return svgEl('text',{x:0,y,fill:color,'text-anchor':'middle','font-family':font,'font-size':size,'font-weight':weight,...(width>w?{textLength:w,lengthAdjust:'spacingAndGlyphs'}:{})},g,t)
- }
- for(const [id,a] of Object.entries(pos)){
-  const p=people[id],{x,y,w,h,size,desc}=a,root=size===2,weak=viaLead(id),T=mapType[a.chip?'chip':size];
-  const g=svgEl('g',{'data-id':id,transform:'translate('+x+' '+y+')',tabindex:0,role:'button','aria-label':p.name+' • '+desc,style:'cursor:pointer'},s);
-  svgEl('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:size?13:9,fill:root?ink:weak?'#fff1da':size?'#e2efe7':'#fffefa',stroke:weak?gold:root?ink:size?green:grey,'stroke-width':2},g);
-  svgEl('title',{},g,p.name+' • '+desc);
-  const side=a.plus?24:0;
-  // The plus marks a spouse sharing the sibling’s chip.
-  if(a.plus)svgEl('path',{d:'M'+(-w/2+11)+' 0h14m-7 -7v14',stroke:weak?gold:violet,'stroke-width':3.5,'stroke-linecap':'round'},g);
-  let ty=-a.spec.lines.reduce((t,l)=>t+l.lh,0)/2;
-  for(const l of a.spec.lines){
+ for(const c of cards){
+  const {w,h}=c,root=c.gen===1&&c.kind==='main',weak=c.named.every(i=>viaLead(i)),id=c.named[0],said=c.named.map(i=>people[i].name).join(' and ')+(c.count?' • '+c.count.replace(/^\+ /,'with '):'');
+  const g=svgEl('g',{'data-id':id,'data-ids':c.members.join(' '),transform:'translate('+c.X+' '+c.Y+')',tabindex:0,role:'button','aria-label':said,style:'cursor:pointer'},s);
+  svgEl('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:14,fill:root?ink:weak?'#fff1da':c.kind==='main'?'#fffefa':'#fffefa',stroke:weak?gold:root?ink:c.kind==='main'?green:grey,'stroke-width':c.kind==='main'?3:2},g);
+  svgEl('title',{},g,said);
+  let ty=-c.lines.reduce((t,l)=>t+l.lh,0)/2;
+  for(const l of c.lines){
    ty+=l.lh;
-   textAt(g,l.t,ty-l.lh*.27,l.size,l.serif?'Georgia,serif':'Arial,sans-serif',l.role==='name'?(root?'#ffffff':ink):l.role==='cap'?(root?'#e2efe7':weak?gold:green):root?'#f5d8ac':'#526a60',w-14-side,l.weight||400).setAttribute('x',side/2)
+   const el=mapTextAt(g,l.t,ty-l.lh*.27,l.size,l.count?'Arial,sans-serif':'Georgia,serif',l.count?(root?'#f5d8ac':'#526a60'):root?'#ffffff':viaLead(l.id)?gold:ink,w-20,l.count?400:600);
+   if(l.count)el.setAttribute('font-style','italic');else el.setAttribute('data-pid',l.id)
   }
-  (badges[id]||[]).forEach(([n,color],j)=>{
-   svgEl('circle',{cx:w/2-4-j*26,cy:-h/2+2,r:12,fill:'#fffefa',stroke:color,'stroke-width':2.5},g);
-   svgEl('text',{x:w/2-4-j*26,y:-h/2+8,'text-anchor':'middle','font-family':'Arial,sans-serif','font-size':16,'font-weight':700,fill:color},g,n)
+  (badges.get(c)||[]).forEach(([n,color],j)=>{
+   svgEl('circle',{cx:w/2-6-j*36,cy:-h/2+2,r:16,fill:'#fffefa',stroke:color,'stroke-width':3},g);
+   svgEl('text',{x:w/2-6-j*36,y:-h/2+9,'text-anchor':'middle','font-family':'Arial,sans-serif','font-size':20,'font-weight':700,fill:color},g,n)
   });
+  // A click on a name picks that person, and anywhere else on the card picks the first person named.
+  const who=e=>e&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-pid')||id;
 
-  g.onclick=()=>selectedMap===id?visit(id):highlight(id)
+  g.onclick=e=>{const k=who(e);selectedMap===k?visit(k):highlight(k)}
   g.onkeydown=e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}
   }
@@ -731,15 +768,16 @@ function paint(id){
     if(hit)line.ids.forEach(k=>related.add(k))
   }
   if(id)links[id].forEach(e=>related.add(e.id))
-  for(const g of canvas.querySelectorAll('g[data-id]')){
-    g.style.opacity=!id||related.has(g.dataset.id)?1:.3
-    g.firstElementChild.setAttribute('stroke-width',g.dataset.id===id?6:2)
+  for(const g of canvas.querySelectorAll('g[data-ids]')){
+    const members=g.dataset.ids.split(' ')
+    g.style.opacity=!id||members.some(k=>related.has(k))?1:.3
+    g.firstElementChild.setAttribute('stroke-width',members.includes(id)?6:2)
   }
   const info=$('readout')
   info.replaceChildren()
   if(id){
     add(info,'button','',people[id].name+' · View family →').onclick=()=>visit(id)
-  }else info.textContent='Select a person to highlight connections. Drag to move around the tree.'
+  }else info.textContent='Select a card to highlight it, and select it again to open the family group. Drag to move around the tree.'
 }
 function minimum(){return Math.min(map.clientWidth/mapWidth,map.clientHeight/mapHeight)}
 function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
