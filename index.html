@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="1dd7d928409d">
+<meta name="build" content="2bde5508a68e">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -291,7 +291,14 @@ const mapConfig={
  // Ties between people who sit far apart. Each gets a matching numbered badge instead of a long line.
  ties:[['R68','R58','?','Likely marriage, 1924'],['R22','R24','s','Adopted by Warren']],
  // In the family view, a column of siblings taller than this starts another column.
- groupStack:330
+ groupStack:330,
+ // Couples with a divorce on record. Each partner gets a card of their own on the whole tree, with no marriage line.
+ // Add a pair only when a record states the divorce, and name the source key from src/sources.json beside it.
+ divorced:[['4','5'],   // pairps: Pacific County decree, December 7, 1969
+  ['6','7'],            // pairtk: Clark County divorce index, 1986
+  ['R4','R3'],          // ekpair: Snohomish County divorce index, 1994
+  ['R75','R47'],        // blanche: 1950 census, Blanche Dunning, divorced. Charles remarried in January 1950
+  ['62','63']]          // timdc: Timothy’s death certificate, divorced. Eliza later married Harry Harris
 };
 function mapRole(rel){
  const r=(rel||'').toLowerCase().replace(/\b(likely|possible|later|earlier)\s+/g,'').replace(/^half-/,'');
@@ -478,7 +485,7 @@ let mapUnits=[];
 function mapUnitCard(named,count,kind,gen){
  // Long names break into two lines, which keeps cards narrow and the type large.
  const size=kind==='main'?(gen===1?48:42):36,lines=[];
- named.forEach((id,k)=>mapWrap(people[id].name,size,1,600,size*7.6).forEach((t,j)=>lines.push({id,t,size,lh:size*1.16+(k&&!j?10:0)})));
+ named.forEach((id,k)=>mapWrap(people[id].name,size,1,600,size*7.6).forEach((t,j)=>lines.push({id,t,size,lh:size*1.16+(k&&!j?24:0),sep:k&&!j?1:0})));
  const wide=Math.max(...lines.map(l=>mapTextW(l.t,l.size,1,600)));
  if(count)mapWrap(count,24,0,400,Math.max(wide,250)).forEach((t,j)=>lines.push({t,size:24,lh:j?30:44,count:1}));
  const w=Math.round(Math.max(210,...lines.map(l=>l.count?mapTextW(l.t,l.size,0,400):mapTextW(l.t,l.size,1,600)))+46);
@@ -490,11 +497,13 @@ function mapMeasure(u){
  if(u.ghost){u.items=[{ghost:u.ghost,x:0,w:320,h:112}];u.cards=[];u.L=u.R=160;u.up=u.down=56;u.dropY=56;return}
  const heavy=id=>u.subs.some(s=>s.card===id)||u.stacks.some(s=>s.owner===id);
  const i0=u.order.indexOf(u.main[0]),i1=u.order.indexOf(u.main[u.main.length-1]);
- const main={named:[...u.main],folded:[]},left=[],right=[];
- let at=main;
- for(let i=i0-1;i>=0;i--){const id=u.order[i];if(heavy(id)){at={named:[id],folded:[]};left.unshift(at)}else if(at===main)main.folded.push(id);else at.named.push(id)}
- at=main;
- for(let i=i1+1;i<u.order.length;i++){const id=u.order[i];if(heavy(id)){at={named:[id],folded:[]};right.push(at)}else if(at===main)main.folded.push(id);else at.named.push(id)}
+ // A divorced couple is two cards. Everyone else shares one.
+ const split=u.main.length===2&&mapSplit(u.main[0],u.main[1]);
+ const mains=split?u.main.map(id=>({named:[id],folded:[]})):[{named:[...u.main],folded:[]}],first=mains[0],last=mains[mains.length-1],left=[],right=[];
+ let at=first;
+ for(let i=i0-1;i>=0;i--){const id=u.order[i];if(heavy(id)){at={named:[id],folded:[]};left.unshift(at)}else if(at===first)first.folded.push(id);else at.named.push(id)}
+ at=last;
+ for(let i=i1+1;i<u.order.length;i++){const id=u.order[i];if(heavy(id)){at={named:[id],folded:[]};right.push(at)}else if(at===last)last.folded.push(id);else at.named.push(id)}
  const build=(c,kind)=>{
   const owners=[...c.named,...c.folded],stacks=u.stacks.filter(s=>owners.includes(s.owner));
   const heads=stacks.flatMap(s=>s.rows.filter(r=>!r.depth)),counts=c.named.map(id=>stacks.filter(s=>s.owner===id).reduce((t,s)=>t+s.rows.filter(r=>!r.depth).length,0)).filter(Boolean);
@@ -504,16 +513,22 @@ function mapMeasure(u){
   for(const id of c.folded){const t=mapCaption(id),m=t.match(/’s (.+)$/);text+=(text?', ':'+ ')+(m?m[1]:t.replace(/ of .+$/,'').toLowerCase())}
   return Object.assign(c,mapUnitCard(c.named,text,kind,u.gen),{members:[...owners,...stacks.flatMap(s=>s.rows.flatMap(r=>r.cards))]})
  };
- build(main,'main');left.forEach(c=>build(c,'side'));right.forEach(c=>build(c,'side'));
- main.x=0;let x=-main.w/2;
+ mains.forEach(c=>build(c,'main'));left.forEach(c=>build(c,'side'));right.forEach(c=>build(c,'side'));
+ // x is measured from the middle of the couple, where their line to the children starts.
+ const gap=70,span=mains.reduce((t,c)=>t+c.w,0)+gap*(mains.length-1);let x=-span/2;
+ for(const c of mains){c.x=x+c.w/2;x+=c.w+gap}
+ x=-span/2;
  for(const c of [...left].reverse()){x-=54+c.w;c.x=x+c.w/2}
- u.L=-x;x=main.w/2;
+ u.L=-x;x=span/2;
  for(const c of right){c.x=x+54+c.w/2;x+=54+c.w}
- u.R=x;u.cards=[...left,main,...right];
+ u.R=x;u.cards=[...left,...mains,...right];u.split=split;
  // Each named person has a point on the top edge where the line from their parents arrives.
  u.items=u.cards.flatMap(c=>c.named.map((id,k)=>({id,card:c,x:c.x+(c.named.length>1?((k+.5)/c.named.length-.5)*c.w*.56:0)})));
- u.up=u.down=Math.max(...u.cards.map(c=>c.h))/2;u.dropY=main.h/2
+ const half=Math.max(...u.cards.map(c=>c.h))/2;
+ // The two cards of a divorced couple still send one line down to their child, from a short bar under both.
+ u.up=half;u.down=half+(split?22:0);u.dropY=split?half+22:mains[0].h/2
 }
+function mapSplit(a,b){return mapConfig.divorced.some(p=>p.includes(a)&&p.includes(b))}
 // Step 3. Place each unit under its parents. Subtrees pack side by side, generation by generation, and never overlap.
 function mapPlace(u,top){
  mapMeasure(u);
@@ -618,7 +633,10 @@ function mapDrawGroup(s,id,pick){
  // Marriage lines.
  u.items.forEach((t,i)=>{
   if(!i)return;const a=u.items[i-1],both=u.main.includes(a.id)&&u.main.includes(t.id),extra=u.main.includes(a.id)?t.id:a.id;
-  const weak=both?u.main.some(lead):lead(extra);path('M'+(X+a.x+a.w/2)+' '+Y+'H'+(X+t.x-t.w/2),weak?gold:violet,weak?'10 7':'',4.5)
+  const weak=both?u.main.some(lead):lead(extra);
+  // A divorced couple keeps a broken line and a label in the family view.
+  if(both&&mapSplit(a.id,t.id)){path('M'+(X+a.x+a.w/2)+' '+Y+'h7M'+(X+t.x-t.w/2)+' '+Y+'h-7',grey,'',4.5);svgEl('text',{x:X+(a.x+a.w/2+t.x-t.w/2)/2,y:Y-Math.max(a.h,t.h)/2-10,'text-anchor':'middle',fill:'#5d7168','font-family':'Arial,sans-serif','font-size':14.5,'font-weight':700,'letter-spacing':'.6'},s,'DIVORCED');return}
+  path('M'+(X+a.x+a.w/2)+' '+Y+'H'+(X+t.x-t.w/2),weak?gold:violet,weak?'10 7':'',4.5)
  });
  // Each column of brothers and sisters is tied to its own sibling by one bracket.
  for(const r of u.rails){
@@ -702,6 +720,13 @@ function renderWhole(){
   u.cards.forEach((c,i)=>{
    line(c.members,'M0 0','x');
    if(!i)return;const a=u.cards[i-1],extra=a.kind==='main'?c:a;
+   if(u.split&&a.kind==='main'&&c.kind==='main'){
+    // Divorced: no marriage line. A short bar under both cards gathers their line to the child.
+    const down=links.find(l=>l.p===u);
+    if(down)line([...a.named,...c.named],'M'+a.X+' '+(u.Y+a.h/2)+'V'+(u.Y+u.dropY)+'H'+c.X+'V'+(u.Y+c.h/2),u.main.every(lead)||mapConfig.weakParents.includes(down.c.id)?'?':'');
+    else line([...a.named,...c.named],'M0 0','x');
+    return
+   }
    line([...a.named,...c.named],'M'+(a.X+a.w/2)+' '+u.Y+'H'+(c.X-c.w/2),lead(extra.named[0])?'?':'p',4.5)
   })
  }
@@ -717,7 +742,7 @@ function renderWhole(){
  });
  const hx=low?270:60,hy=low?band[2].top+16:0;
  label(hx,hy+72,'THE LANNING FAMILY',ink,50,'start',700);
- const intro=['Each card is a couple, and each row is one generation.','The small line counts their brothers and sisters.','Select a card twice to open its family group.'];
+ const intro=['Each card is a married couple, and each row is one generation.','The small line counts their brothers and sisters.','Select a card twice to open its family group.'];
  if(low)intro.forEach((t,j)=>label(hx,hy+112+j*30,t,green,22,'start',400));else label(hx,112,intro.join(' '),green,22,'start',400);
  let lx=hx,ly=low?hy+216:162;
  [['Parent to child',green,''],['Partner or spouse',violet,''],['Possible connection',gold,'10 7']].forEach(([t,color,style],j)=>{
@@ -745,6 +770,8 @@ function renderWhole(){
   svgEl('title',{},g,said);
   let ty=-c.lines.reduce((t,l)=>t+l.lh,0)/2;
   for(const l of c.lines){
+   // A short rule separates the two partners of a married couple.
+   if(l.sep)svgEl('path',{d:'M-34 '+(ty+13)+'h68',stroke:root?'#7fa397':weak?gold:'#8daaa0','stroke-width':2.5,'stroke-linecap':'round'},g);
    ty+=l.lh;
    const el=mapTextAt(g,l.t,ty-l.lh*.27,l.size,l.count?'Arial,sans-serif':'Georgia,serif',l.count?(root?'#f5d8ac':'#526a60'):root?'#ffffff':viaLead(l.id)?gold:ink,w-20,l.count?400:600);
    if(l.count)el.setAttribute('font-style','italic');else el.setAttribute('data-pid',l.id)
