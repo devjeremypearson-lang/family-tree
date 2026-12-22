@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="7e16d8e0fb29">
+<meta name="build" content="1dd7d928409d">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -58,10 +58,14 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 .legend{font-size:14px;flex-wrap:wrap;justify-content:center}
 .legend span:before{content:'';display:inline-block;width:32px;border-top:4px var(--style) var(--ink);margin-right:8px;vertical-align:middle}
 .tools{justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
-#map{height:max(calc(100dvh - 274px),min(54.6vw,100dvh - 24px));min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
+/* The chart window is exactly the size of the browser window. The controls float over its lower right corner. */
+#overview{position:relative}
+#dock{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(460px,calc(100vw - 24px));pointer-events:none}
+#dock>*{pointer-events:auto;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#map{height:100dvh;min-height:340px;overflow:auto;touch-action:none;cursor:grab;user-select:none}
 #canvas{display:block;background:#faf8f1;max-width:none}
 #canvas g:hover rect,#canvas g:focus rect{stroke:#bd7528;stroke-width:5}
-#map{border:1px solid #b9cabc;border-radius:12px;background:#faf8f1;overscroll-behavior:contain}
+#map{border:0;background:#faf8f1;overscroll-behavior:contain}
 #map:active{cursor:grabbing}
 #pct{min-width:48px;text-align:center}
 #readout{text-align:center;padding:6px;font-size:14px}
@@ -83,7 +87,6 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
  .group .person{padding:12px;gap:6px}
  .group small{max-width:39%;font-size:13px}
  .group strong{font-size:19px}
- #map{height:calc(100dvh - 302px)}
  .tools button{padding:8px 10px}
  .legend{gap:10px;font-size:12px}
  .legend span:before{width:16px}
@@ -98,7 +101,7 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 <main>
 <section id="family" hidden aria-label="Family"></section>
 <section id="overview">
-<div class="tools"><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><span id="pct"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button></div><div id="readout" aria-live="polite"></div>
+<div id="dock"><div id="readout" aria-live="polite"></div><div class="tools"><button id="menu" aria-label="Back to the menu at the top of the page">↑ Menu</button><button id="center">Center</button><button id="minus" aria-label="Zoom out">−</button><span id="pct"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button></div></div>
 <div id="map" tabindex="0" aria-label="Connected tree"><svg id="canvas" aria-label="The Lanning family tree"></svg></div>
 </section>
 </main>
@@ -779,7 +782,9 @@ function paint(id){
     add(info,'button','',people[id].name+' · View family →').onclick=()=>visit(id)
   }else info.textContent='Select a card to highlight it, and select it again to open the family group. Drag to move around the tree.'
 }
-function minimum(){return Math.min(map.clientWidth/mapWidth,map.clientHeight/mapHeight)}
+// The chart keeps a clear strip at its foot, as tall as the floating controls, so they never cover a card.
+function strip(){return $('dock').offsetHeight+20}
+function minimum(){return Math.min(map.clientWidth/mapWidth,(map.clientHeight-strip())/mapHeight)}
 function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
   const next=Math.max(minimum(),Math.min(2,value))
   const ratio=next/zoomMap
@@ -787,6 +792,7 @@ function scale(value,x=map.clientWidth/2,y=map.clientHeight/2){
   zoomMap=next
   canvas.style.width=mapWidth*next+'px'
   canvas.style.height=mapHeight*next+'px'
+  canvas.style.marginBottom=strip()+'px'
   $('pct').textContent=Math.round(next*100)+'%'
   map.scrollTo(left,top)
 }
@@ -804,7 +810,10 @@ function fit(){
 function reveal(){
   if(!canvas.childElementCount)renderWhole()
   fit()
+  // Bring the chart window to the top so it fills the browser window.
+  $('overview').scrollIntoView()
 }
+$('menu').onclick=()=>scrollTo({top:0,behavior:'smooth'})
 $('plus').onclick=()=>scale(zoomMap*1.35)
 $('minus').onclick=()=>scale(zoomMap/1.35)
 $('fit').onclick=fit
