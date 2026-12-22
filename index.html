@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="build" content="3ad5b569c943">
+<meta name="build" content="c80eceaf650a">
 <title>The Lanning family tree</title>
 <style>
 *{box-sizing:border-box}
@@ -69,11 +69,9 @@ body.full header,body.full nav{flex:none}
 #canvas{display:block;background:#faf8f1;max-width:none}
 #canvas g:hover rect,#canvas g:focus rect{stroke:#bd7528;stroke-width:5}
 #map{border:0;background:#faf8f1;overscroll-behavior:contain}
-/* A card grows slightly once the mouse has rested on it for half a second, and shrinks back as soon as the mouse leaves. Holding the button down to drag the tree does not count, and touch screens are left out because a tap would leave the card stuck large. */
-@media(hover:hover){
- :is(#canvas,#groupView) g[data-id]{transition:scale .2s ease-out}
- :is(#canvas,#groupView):not(:active) g[data-id]:hover{scale:1.06;transition-delay:.5s}
-}
+/* A card grows once the mouse has stopped on it, and shrinks back when the mouse leaves. See growOnRest() in the script. */
+:is(#canvas,#groupView) g[data-id]{transition:scale .2s ease-out}
+:is(#canvas,#groupView) g.big{scale:1.15}
 @media(prefers-reduced-motion:reduce){:is(#canvas,#groupView) g[data-id]{transition-duration:0s}}
 #map:active{cursor:grabbing}
 #pct{min-width:48px;text-align:center}
@@ -244,7 +242,7 @@ function family(){
   drawing.setAttribute('aria-label','Family group')
   frame.append(drawing)
   const drawn=mapDrawGroup(drawing,current,id=>id===current?(overview=true,render(),highlight(current)):visit(id))
-  growFromMiddle(drawing)
+  growOnRest(drawing)
   frame.hidden=!drawn.length
   if(drawn.length){
     // Large enough to read on a phone, where the frame scrolls sideways.
@@ -265,21 +263,50 @@ function family(){
     items.forEach(e=>card(list,e))
   }
 }
-// Cards grow from their own middle when the mouse rests on them. See the hover rule in the styles.
-function growFromMiddle(drawing){
+// A card grows from its own middle a quarter of a second after the mouse stops moving over it, and stays large until
+// the mouse leaves or starts to drag the tree. A click leaves its size alone, so a click near the edge cannot miss.
+// A finger does not count, because a tap would leave the card stuck large.
+const restTime=250
+function growOnRest(drawing){
   for(const g of drawing.querySelectorAll('g[data-id]')){
-    const {e,f}=g.transform.baseVal.getItem(0).matrix
-    g.style.transformOrigin=e+'px '+f+'px'
-    // In the family view a husband or wife sits right against the card above, and would cover its lower edge.
-    // Draw that next card first while the mouse is here, then put it back so the keyboard order stays the same.
-    let next=null
-    g.addEventListener('pointerenter',()=>{
-      const n=g.nextElementSibling
-      if(!n?.matches('g[data-id]')||n===document.activeElement)return
-      const a=g.getBoundingClientRect(),b=n.getBoundingClientRect()
-      if(b.top<a.bottom+2&&b.bottom>a.top-2&&b.left<a.right+2&&b.right>a.left-2){next=n;g.before(n)}
-    })
-    g.addEventListener('pointerleave',()=>{if(next)g.after(next);next=null})
+    const {e:midX,f:midY}=g.transform.baseVal.getItem(0).matrix
+    g.style.transformOrigin=midX+'px '+midY+'px'
+    let timer=0,x=0,y=0,moved=[]
+    const grow=()=>{
+      // Draw any later card that the large one would run into before it, so the large one is on top.
+      const a=g.getBoundingClientRect(),padX=a.width*.09+3,padY=a.height*.09+3,focused=document.activeElement
+      for(let n=g.nextElementSibling;n;n=n.nextElementSibling){
+        if(!n.matches('g[data-id]'))continue
+        const b=n.getBoundingClientRect()
+        if(b.top<a.bottom+padY&&b.bottom>a.top-padY&&b.left<a.right+padX&&b.right>a.left-padX)moved.push([n,n.nextSibling])
+      }
+      for(const [n] of moved)g.before(n)
+      if(focused!==document.activeElement)focused.focus({preventScroll:true})
+      g.classList.add('big')
+    }
+    const shrink=()=>{
+      clearTimeout(timer)
+      if(!g.classList.contains('big'))return
+      g.classList.remove('big')
+      // Put the other cards back, last one first, so the keyboard order stays the same.
+      const focused=document.activeElement
+      for(const [n,after] of moved.reverse())g.parentNode.insertBefore(n,after)
+      if(focused!==document.activeElement)focused.focus({preventScroll:true})
+      moved=[]
+    }
+    const rest=e=>{
+      if(e.pointerType==='touch')return
+      // The slight shake of a resting hand still counts as stopped.
+      if(e.type==='pointermove'&&Math.hypot(e.clientX-x,e.clientY-y)<=3)return
+      clearTimeout(timer)
+      x=e.clientX;y=e.clientY
+      if(e.buttons)shrink()
+      else if(!g.classList.contains('big'))timer=setTimeout(grow,restTime)
+    }
+    g.addEventListener('pointerenter',rest)
+    g.addEventListener('pointermove',rest)
+    g.addEventListener('pointerleave',shrink)
+    g.addEventListener('pointerdown',e=>{clearTimeout(timer);x=e.clientX;y=e.clientY})
   }
 }
 const map=$('map'), canvas=$('canvas')
@@ -866,7 +893,7 @@ function fit(){
   map.scrollTo(0,0)
 }
 function reveal(){
-  if(!canvas.childElementCount){renderWhole();growFromMiddle(canvas)}
+  if(!canvas.childElementCount){renderWhole();growOnRest(canvas)}
   fit()
 }
 $('plus').onclick=()=>scale(zoomMap*1.35)
